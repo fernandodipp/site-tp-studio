@@ -1,0 +1,34 @@
+---
+// Perguntas frequentes, versão elegante: 2 colunas no desktop (título fixo à esquerda),
+// perguntas em linhas leves sobre véu de luz (sem caixa nem traço), numeração e sinal "+" que vira "−" com mola.
+// <details>/<summary>: abre e fecha sem JavaScript e o teclado funciona de fábrica.
+// Com JS, o movimento.ts anima a altura (abre com mola, fecha rápido). Movimento reduzido: abre direto.
+// O JSON-LD FAQPage é gerado no Base.astro (passe secao.itens na prop "faq" do Base).
+// Some se a lista vier vazia.
+import type { Secao, PerguntaFaq } from "../conteudo/site";
+
+interface Props { secao: Secao<PerguntaFaq> }
+const { secao } = Astro.props;
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela data-faq>
+    <div class="mx-auto max-w-5xl grid gap-8 md:grid-cols-[0.85fr_1.4fr] md:gap-16">
+      <div class="md:sticky md:top-28 md:self-start">
+        <h2 id={`${secao.id}-titulo`} data-revela-item class="faq-titulo">{secao.titulo}</h2>
+        {secao.intro && <p data-revela-item class="mt-4 text-text-muted max-w-[30ch]">{secao.intro}</p>}
+      </div>
+      <div class="faq-lista flex flex-col gap-2">
+        {secao.itens.map((f, i) => (
+          <details class="faq-item">
+            <summary class="faq-pergunta">
+              <span class="faq-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <span>{f.pergunta}</span>
+              <span class="faq-sinal" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-resposta"><p>{f.resposta}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

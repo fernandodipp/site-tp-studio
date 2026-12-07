@@ -1,0 +1,46 @@
+---
+// Logo do cliente desenhado a partir dos paths em SITE.marca.logo (site.ts).
+// O mesmo desenho alimenta o logo 3D (cena-3d.ts), então o 3D sempre corresponde à marca.
+// Cores: nome de token ("--color-primary") vira var(...); cor CSS passa direto.
+import { Image } from "astro:assets";
+import { SITE } from "../conteudo/site";
+
+interface Props {
+  fundo?: "claro" | "escuro"; // "escuro" usa corEscuro de cada peça (rodapé, obsidiana)
+  tamanho?: number; // largura em px (a altura segue o viewBox)
+  rotulo?: string; // texto alternativo; vazio = decorativo (quando o nome já aparece em texto ao lado)
+  class?: string;
+}
+const { fundo = "claro", tamanho = 40, rotulo = "", class: classe = "" } = Astro.props;
+const { viewBox, pecas, imagem } = SITE.marca.logo;
+const [, , vw, vh] = viewBox.split(/[\s,]+/).map(Number);
+const cor = (c: string) => (c.startsWith("--") ? `var(${c})` : c);
+const corDa = (p: (typeof pecas)[number]) =>
+  fundo === "escuro" ? cor(p.corEscuro ?? "--color-text-inverse") : cor(p.cor);
+---
+<span class:list={["inline-flex shrink-0", classe]}>
+  {imagem ? (
+    <Image
+      src={imagem.src}
+      alt={rotulo || imagem.alt}
+      width={tamanho}
+      height={tamanho}
+      densities={[1, 2]}
+      class="logo-imagem rounded-full"
+      aria-hidden={rotulo || imagem.alt ? undefined : "true"}
+    />
+  ) : (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={viewBox}
+    width={tamanho}
+    height={Math.round((tamanho * vh) / vw)}
+    role={rotulo ? "img" : undefined}
+    aria-label={rotulo || undefined}
+    aria-hidden={rotulo ? undefined : "true"}
+    focusable="false"
+  >
+    {pecas.map((p) => <path d={p.d} fill={corDa(p)} />)}
+  </svg>
+  )}
+</span>

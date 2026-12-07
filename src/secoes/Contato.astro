@@ -1,0 +1,57 @@
+---
+// Contato: horário, área atendida, botão de WhatsApp e link de mapa opcional.
+// Mapa é link simples (sem iframe): não pesa a página nem carrega rastreadores de terceiros.
+// data-esconde-cta: aqui já existe botão, então o botão fixo do celular some.
+// Cartão de cerâmica (sem borda).
+import type { Contato } from "../conteudo/site";
+import BotaoWhatsApp from "../componentes/BotaoWhatsApp.astro";
+import Icone from "../componentes/Icone.astro";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props {
+  contato: Contato;
+  numero: string;
+  abertura: string;
+}
+const { contato, numero, abertura } = Astro.props;
+---
+<section
+  id={contato.id}
+  aria-labelledby={`${contato.id}-titulo`}
+  class="ambiente px-6 pt-14 pb-20 md:pt-20 md:pb-28"
+  data-revela
+  data-esconde-cta
+>
+  <div class="mx-auto max-w-5xl grid gap-8 md:grid-cols-2 md:items-start">
+    <div class="flex flex-col gap-6">
+      <TituloSecao titulo={contato.titulo} intro={contato.intro} idTitulo={`${contato.id}-titulo`} />
+      <BotaoWhatsApp numero={numero} abertura={abertura} texto={contato.botao} class="w-full sm:w-auto self-start" />
+    </div>
+    <div class="ceramica rounded-card p-6 flex flex-col gap-5" data-onda>
+      <div class="flex gap-3">
+        <Icone nome="relogio" class="shrink-0 text-accent mt-0.5" />
+        <div>
+          <p class="font-semibold">{contato.rotuloHorario}</p>
+          <p class="text-text-muted">{contato.horario}</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <Icone nome="mapa" class="shrink-0 text-accent mt-0.5" />
+        <div>
+          <p class="font-semibold">{contato.rotuloArea}</p>
+          <p class="text-text-muted">{contato.areaAtendida}</p>
+          {contato.mapa && (
+            <p>
+              <a
+                href={contato.mapa.url}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1 min-h-11 underline underline-offset-4 text-accent font-semibold"
+              >{contato.mapa.texto}</a>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

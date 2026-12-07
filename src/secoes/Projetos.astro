@@ -1,0 +1,49 @@
+---
+// "Projetos que já saíram do papel": 21 apps em dois grupos (prontos e em andamento).
+// Ícones: o mesmo glifo do site do CEO (4 quadrados) sobre o gradiente de cada app.
+// Os nomes ainda não podem ser divulgados: no lugar do nome aparece uma barra de luz,
+// e o leitor de tela ouve o rótulo "Nome ainda não divulgado". Cada app tem a sua cor (ícone em gradiente).
+// Para pôr os nomes: acrescente "nome" no item em site.ts e troque a barra pelo texto aqui.
+import type { Projetos } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Projetos }
+const { secao } = Astro.props;
+---
+<section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+  <div class="mx-auto max-w-5xl flex flex-col gap-10">
+    <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+    {secao.grupos.map((g) => (
+      <div class="flex flex-col gap-5">
+        <h3 class="flex items-baseline gap-3" data-revela-item>
+          {g.rotulo}
+          <span class="contagem">{g.itens.length}</span>
+        </h3>
+        <ul class="profundo grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {g.itens.map((a) => (
+            <li
+              data-inclina
+              data-onda
+              class="ceramica elevavel app rounded-card p-5 flex items-start gap-4 touch-pan-y"
+              style={`--a1:${a.cores[0]};--a2:${a.cores[1]}`}
+            >
+              <span class="app-icone camada-z" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke={a.glifo === "claro" ? "#FFFFFF" : "#0B0D12"} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+                  <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+                </svg>
+              </span>
+              <div class="flex flex-col gap-2 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="app-nome"><span class="sr-only">{secao.rotuloSemNome}</span></h4>
+                  <span class:list={["app-selo", `app-selo--${g.situacao}`]}>{g.selo}</span>
+                </div>
+                <p class="text-text-muted text-corpo">{a.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

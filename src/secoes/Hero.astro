@@ -1,0 +1,166 @@
+---
+// Topo da página, em tela cheia. Variantes (hero.variante em site.ts):
+// - "centralizada" (receita premium, padrão): logo grande no topo (3D extrudado se marca.logo.tresD,
+//   com o SVG plano de reserva), título com tipografia cinética, texto de apoio e 2 botões.
+// - "simples": texto alinhado à esquerda, sem logo. A mais leve.
+// - "foto": texto + foto real do trabalho (<Image> do Astro: WebP, 3 larguras).
+// Regras: os TEXTOS da hero não reagem ao mouse (só o logo 3D reage). O 3D fica ACIMA do título,
+// nunca atrás de texto. O menu (Cabecalho) vem logo depois desta seção e gruda no topo ao rolar.
+import { Image } from "astro:assets";
+import { SITE, type Hero } from "../conteudo/site";
+import BotaoWhatsApp from "../componentes/BotaoWhatsApp.astro";
+import Logo from "../componentes/Logo.astro";
+
+interface Props {
+  hero: Hero;
+  numero: string;
+  abertura: string;
+  nome?: string; // nome do prestador (abaixo do logo, se marca.logo.mostrarNome)
+  id?: string; // "inicio" por padrão; o CtaFixo fica oculto enquanto o topo está na tela
+  tresD?: boolean; // força ligar/desligar o logo 3D (a vitrine usa); padrão: marca.logo.tresD
+}
+const { hero, numero, abertura, nome = SITE.prestador.nome, id = "inicio", tresD = SITE.marca.logo.tresD } = Astro.props;
+const centralizada = hero.variante === "centralizada";
+const comFoto = hero.variante === "foto";
+const { logo } = SITE.marca;
+// Configuração do logo 3D lida pelo movimento.ts (paths, cores e acabamento vêm do site.ts)
+// Refletores de palco (moving heads) presos na treliça do teto, como num teatro.
+// Cada aparelho começa apontado para o palco, inclina em direção à plateia, cega por um instante
+// ao passar pelos olhos (clarão), segue subindo e depois volta. Além disso, varre de lado (pan).
+// cor = branco de 4000 K (neutro) ou 3000 K (quente); dur/atraso em s (ritmos diferentes: os clarões se espalham; às vezes dois coincidem); de/ate = ângulos do pan.
+const APARELHOS = [
+  { x: 10, cor: "--luz-4000", dur: 13, atraso: -1, de: -14, ate: 8 },
+  { x: 29, cor: "--luz-3000", dur: 11, atraso: -6.5, de: 10, ate: -12, desktop: true },
+  { x: 50, cor: "--luz-4000", dur: 14, atraso: -10, de: -8, ate: 8 },
+  { x: 71, cor: "--luz-3000", dur: 12, atraso: -3.5, de: 12, ate: -10, desktop: true },
+  { x: 90, cor: "--luz-4000", dur: 12.5, atraso: -8, de: 14, ate: -8 },
+];
+const luzes = centralizada ? hero.luzesDePalco : undefined;
+const config3d = JSON.stringify({ viewBox: logo.viewBox, pecas: logo.pecas, profundidade: logo.profundidade });
+---
+<section
+  id={id}
+  aria-labelledby={`${id}-titulo`}
+  data-esconde-cta
+  data-heroi-secao
+  class:list={["heroi ambiente ambiente-1 relative px-6", luzes && "heroi-escuro", centralizada ? "pt-10 pb-10 md:pt-12 md:pb-12" : "pt-12 pb-12 md:pt-16 md:pb-16"]}
+>
+  {luzes && (
+    <div class="palco-luzes" data-palco-luzes aria-hidden="true">
+      <span class="trelica"></span>
+      {APARELHOS.map((a) => (
+        <span
+          class:list={["aparelho", a.desktop && "so-desktop"]}
+          style={`--x:${a.x}%;--cor:var(${a.cor});--dur:${a.dur}s;--atraso:${a.atraso}s;--de:${a.de}deg;--ate:${a.ate}deg`}
+        >
+          <span class="feixe"></span>
+          <span class="cabeca"></span>
+          {/* O clarão vem depois do corpo: ao apontar para os olhos, a luz forte engole o aparelho */}
+          <span class="clarao"></span>
+        </span>
+      ))}
+    </div>
+  )}
+  <div
+    class:list={[
+      "heroi-conteudo relative z-[1] mx-auto w-full max-w-5xl",
+      centralizada && "flex flex-col items-center text-center gap-6 md:gap-7",
+      comFoto && "grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-center",
+    ]}
+  >
+    {centralizada && (
+      <div data-heroi="logo" data-heroi-camada="logo" class="flex flex-col items-center gap-3">
+        <div
+          class="logo-palco"
+          data-cena-3d={tresD ? config3d : undefined}
+          aria-hidden="true"
+        >
+          <Logo tamanho={128} class="logo-plano" />
+        </div>
+        {logo.mostrarNome && <span class="logo-nome font-display font-bold text-primary">{nome}</span>}
+      </div>
+    )}
+
+    <div class:list={["flex flex-col gap-5", centralizada ? "items-center" : "max-w-3xl"]}>
+      {hero.selo && (
+        <p data-heroi="selo" class="selo-heroi text-pequeno font-semibold uppercase tracking-wide text-accent">{hero.selo}</p>
+      )}
+      <h1 id={`${id}-titulo`} data-heroi="titulo" class:list={["titulo-heroi", centralizada && "max-w-[24ch]"]}>{hero.titulo}</h1>
+      <div data-heroi-camada="texto" class:list={["flex flex-col gap-6", centralizada && "items-center"]}>
+        <p data-heroi="sub" class:list={["entra entra-1 text-destaque text-text-muted", centralizada ? "max-w-[42ch]" : "max-w-[52ch]"]}>
+          {hero.subtitulo}
+        </p>
+        <div class:list={["entra entra-2 flex flex-col gap-3 w-full sm:w-auto sm:flex-row", centralizada && "sm:justify-center"]}>
+          <span data-heroi="botao" class="flex">
+            <BotaoWhatsApp numero={numero} abertura={abertura} texto={hero.cta} class="w-full sm:w-auto" />
+          </span>
+          {hero.cta2 && (
+            <span data-heroi="botao" class="flex">
+              <a href={hero.cta2.href} class="botao botao-contorno vidro w-full sm:w-auto">{hero.cta2.texto}</a>
+            </span>
+          )}
+        </div>
+        {hero.notaCta && <p data-heroi="nota" class="entra entra-2 text-pequeno text-text-muted">{hero.notaCta}</p>}
+      </div>
+    </div>
+
+    {comFoto && (
+      hero.imagem ? (
+        <Image
+          src={hero.imagem.src}
+          alt={hero.imagem.alt}
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 768px) 45vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          data-heroi="foto"
+          class="w-full h-auto aspect-[4/5] object-cover rounded-feature shadow-feature"
+        />
+      ) : (
+        // Espaço de imagem: gradiente simples até chegar a foto real do cliente (nunca foto de banco).
+        <div
+          aria-hidden="true"
+          data-heroi="foto"
+          class="w-full aspect-[4/5] rounded-feature shadow-feature bg-gradient-to-br from-accent-soft to-accent"
+        ></div>
+      )
+    )}
+  </div>
+  {luzes && (
+    <button
+      type="button"
+      class="luzes-pausa"
+      data-luzes-pausa
+      aria-pressed="false"
+      aria-label={luzes.rotuloPausar}
+      data-rotulo-pausar={luzes.rotuloPausar}
+      data-rotulo-continuar={luzes.rotuloContinuar}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path class="icone-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+        <path class="icone-tocar" d="M8 5.5v13l10.5-6.5z" />
+      </svg>
+    </button>
+  )}
+</section>
+
+<script>
+  // Luzes do palco: param fora da tela (não gastam GPU) e no botão de pausa.
+  function montarLuzes() {
+    const palco = document.querySelector<HTMLElement>("[data-palco-luzes]");
+    const botao = document.querySelector<HTMLButtonElement>("[data-luzes-pausa]");
+    if (!palco) return;
+    let pausado = false;
+    let visivel = true;
+    const aplicar = () => palco.classList.toggle("parado", pausado || !visivel);
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; aplicar(); });
+    io.observe(palco);
+    botao?.addEventListener("click", () => {
+      pausado = !pausado;
+      botao.setAttribute("aria-pressed", String(pausado));
+      aplicar();
+    });
+    document.addEventListener("astro:before-swap", () => io.disconnect(), { once: true });
+  }
+  document.addEventListener("astro:page-load", montarLuzes);
+</script>

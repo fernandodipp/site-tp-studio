@@ -1,0 +1,16 @@
+---
+// "Nossa história": citação grande sobre um véu de luz, sem moldura nem divisória.
+import type { Historia } from "../conteudo/site";
+
+interface Props { secao: Historia }
+const { secao } = Astro.props;
+---
+<section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-16 md:py-28" data-revela>
+  <div class="historia mx-auto max-w-3xl flex flex-col gap-6 text-center items-center">
+    <span class="historia-aspas" aria-hidden="true">“</span>
+    <h2 id={`${secao.id}-titulo`} data-revela-item class="max-w-[22ch]">{secao.titulo}</h2>
+    {secao.paragrafos.map((p) => (
+      <p data-revela-item class="text-text-muted text-destaque max-w-[60ch]">{p}</p>
+    ))}
+  </div>
+</section>

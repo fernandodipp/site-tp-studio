@@ -1,0 +1,21 @@
+---
+// Botão fixo no rodapé da tela, só no celular.
+// Começa oculto; o movimento.ts mostra quando o topo sai da tela e esconde de novo
+// quando aparece qualquer elemento com data-esconde-cta (topo, contato e rodapé já têm botão).
+// Sem JS ele fica oculto, e os outros botões da página continuam funcionando.
+import BotaoWhatsApp from "./BotaoWhatsApp.astro";
+
+interface Props {
+  numero: string;
+  abertura: string;
+  texto: string;
+}
+const { numero, abertura, texto } = Astro.props;
+---
+<div
+  class="cta-fixo md:hidden fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 px-4"
+  data-cta-fixo
+  data-oculto="true"
+>
+  <BotaoWhatsApp numero={numero} abertura={abertura} texto={texto} class="w-full" />
+</div>

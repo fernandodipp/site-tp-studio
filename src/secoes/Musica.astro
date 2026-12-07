@@ -1,0 +1,167 @@
+---
+// "Nossa origem": música, igrejas e eventos. Celular em obsidiana com a ordem do culto
+// e três quadros (altar, estúdio, palco). A ordem do culto avança sozinha a cada 2,6 s
+// e o quadro "No altar" acompanha (momento, tom, pad e luz).
+// Movimento contínuo: só roda com a seção na tela, tem botão de pausa e fica parado
+// para quem pede menos movimento (o primeiro momento aparece aceso).
+import type { Musica } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Musica }
+const { secao } = Astro.props;
+const { celular, quadros } = secao;
+const m0 = celular.momentos[0];
+---
+<section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela data-musica>
+  <div class="mx-auto max-w-5xl flex flex-col gap-10">
+    <div class="grid gap-10 md:grid-cols-[1.1fr_auto] md:items-center">
+      <div class="flex flex-col gap-3">
+        <p data-revela-item class="selo-secao">{secao.selo}</p>
+        <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+        <button
+          type="button"
+          class="botao botao-contorno self-start mt-3 text-pequeno"
+          data-musica-pausa
+          data-rotulo-pausar={secao.rotuloPausar}
+          data-rotulo-continuar={secao.rotuloContinuar}
+        >{secao.rotuloPausar}</button>
+      </div>
+
+      <figure class="m-0 justify-self-center" data-revela-item>
+        <div class="celular obsidiana" aria-hidden="true">
+          <div class="celular-entalhe"></div>
+          <div class="celular-tela">
+            <div class="celular-topo">
+              <span>{celular.hora}</span>
+              <span class="ao-vivo"><i></i>{celular.aoVivo}</span>
+            </div>
+            <p class="celular-rotulo">{celular.rotulo}</p>
+            <p class="celular-titulo">{celular.titulo}</p>
+            <ol class="ordem-culto">
+              {celular.momentos.map((m, i) => (
+                <li class:list={[i === 0 && "ativo"]} data-momento={m.nome} data-tom={m.tom} data-luz={m.luz}>
+                  <span>{m.nome}</span><span class="tom">{m.tom}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="pad">
+              <div>
+                <p class="pad-rotulo">{celular.rotuloPad}</p>
+                <p class="pad-tom">{celular.rotuloTom} <b data-pad-tom>{m0.tom}</b></p>
+              </div>
+              <div class="pad-barras"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="mt-3 text-legenda text-text-muted text-center">{celular.legenda}</figcaption>
+      </figure>
+    </div>
+
+    <div class="profundo grid gap-5 md:grid-cols-3">
+      <article class="obsidiana quadro-altar rounded-card p-6 flex flex-col gap-4" data-onda>
+        <div>
+          <h3 class="text-text-inverse">{quadros.altar.titulo}</h3>
+          <p class="text-text-inverse-muted text-corpo">{quadros.altar.texto}</p>
+        </div>
+        <ol class="trilha-culto" aria-hidden="true">
+          {celular.momentos.map((_, i) => <li class:list={[i === 0 && "ativo"]}></li>)}
+        </ol>
+        <dl class="grade-altar">
+          <div><dt>{quadros.altar.rotulos[0]}</dt><dd data-sync="momento">{m0.nome}</dd></div>
+          <div><dt>{quadros.altar.rotulos[1]}</dt><dd data-sync="tom">{m0.tom}</dd></div>
+          <div><dt>{quadros.altar.rotulos[2]}</dt><dd data-sync="pad">{m0.tom}</dd></div>
+          <div><dt>{quadros.altar.rotulos[3]}</dt><dd data-sync="luz">{m0.luz}</dd></div>
+        </dl>
+        <p class="text-legenda text-text-inverse-muted">{quadros.altar.legenda}</p>
+      </article>
+
+      <article data-inclina class="ceramica elevavel rounded-card p-6 flex flex-col gap-4 touch-pan-y" data-onda>
+        <div>
+          <h3>{quadros.estudio.titulo}</h3>
+          <p class="text-text-muted text-corpo">{quadros.estudio.texto}</p>
+        </div>
+        <ol class="etapas-estudio">
+          {quadros.estudio.etapas.map((e, i) => <li><span class="camada-z">{String(i + 1).padStart(2, "0")}</span>{e}</li>)}
+        </ol>
+      </article>
+
+      <article data-inclina class="ceramica elevavel rounded-card p-6 flex flex-col gap-4 touch-pan-y" data-onda>
+        <div>
+          <h3>{quadros.palco.titulo}</h3>
+          <p class="text-text-muted text-corpo">{quadros.palco.texto}</p>
+        </div>
+        <div class="cifra" aria-hidden="true">
+          {quadros.palco.cifra.map((c) => <span>{c}</span>)}
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Monta a cada página (ClientRouter). Pausa fora da tela, no botão e com movimento reduzido.
+  const ETAPA = 2600;
+  function montar() {
+    const secao = document.querySelector<HTMLElement>("[data-musica]");
+    if (!secao) return;
+    const linhas = [...secao.querySelectorAll<HTMLLIElement>(".ordem-culto li")];
+    const trilha = [...secao.querySelectorAll<HTMLLIElement>(".trilha-culto li")];
+    const padTom = secao.querySelector<HTMLElement>("[data-pad-tom]");
+    const botao = secao.querySelector<HTMLButtonElement>("[data-musica-pausa]");
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!linhas.length) return;
+    if (reduzir) { botao?.remove(); return; }
+    secao.style.setProperty("--etapa", `${ETAPA}ms`);
+
+    const trocar = (el: HTMLElement | null, v: string, ordem: number) => {
+      if (!el || el.textContent === v) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-0.35em)" }], {
+        duration: 150, delay: 45 * ordem, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards",
+      }).finished.then(() => {
+        el.textContent = v;
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate([{ opacity: 0, transform: "translateY(0.35em)" }, { opacity: 1, transform: "none" }], {
+          duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        });
+      }).catch(() => { el.textContent = v; });
+    };
+
+    let atual = 0;
+    const ativar = (i: number) => {
+      linhas.forEach((l, n) => { l.classList.toggle("ativo", n === i); l.classList.toggle("feito", n < i); });
+      trilha.forEach((t, n) => {
+        t.classList.toggle("feito", n < i);
+        t.classList.remove("ativo");
+        if (n === i) { void t.offsetWidth; t.classList.add("ativo"); }
+      });
+      const { momento = "", tom = "", luz = "" } = linhas[i].dataset;
+      if (padTom) padTom.textContent = tom;
+      const sync = (k: string) => secao.querySelector<HTMLElement>(`[data-sync="${k}"]`);
+      trocar(sync("momento"), momento, 0);
+      trocar(sync("tom"), tom, 1);
+      trocar(sync("pad"), tom, 2);
+      trocar(sync("luz"), luz, 3);
+    };
+
+    let visivel = false;
+    let pausado = false;
+    let timer = 0;
+    const parar = () => { clearInterval(timer); timer = 0; secao.classList.add("parado"); };
+    const seguir = () => {
+      if (timer || pausado || !visivel) return;
+      secao.classList.remove("parado");
+      ativar(atual);
+      timer = window.setInterval(() => { atual = (atual + 1) % linhas.length; ativar(atual); }, ETAPA);
+    };
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; visivel ? seguir() : parar(); });
+    io.observe(secao);
+    botao?.addEventListener("click", () => {
+      pausado = !pausado;
+      botao.textContent = (pausado ? botao.dataset.rotuloContinuar : botao.dataset.rotuloPausar) ?? "";
+      pausado ? parar() : seguir();
+    });
+    document.addEventListener("astro:before-swap", () => { parar(); io.disconnect(); }, { once: true });
+  }
+  document.addEventListener("astro:page-load", montar);
+</script>

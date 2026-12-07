@@ -1,0 +1,156 @@
+---
+// Layout base: <head> com SEO, fontes e dados estruturados. Todo o texto vem de src/conteudo/site.ts.
+// Fontes no próprio site (Fontsource): só subconjunto latin e só os pesos usados.
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
+import "@fontsource/noto-sans/latin-400.css";
+import "@fontsource/noto-sans/latin-600.css";
+// latin-ext: só é baixado se a página tiver caracteres fora do latin básico (unicode-range)
+import "@fontsource/poppins/latin-ext-600.css";
+import "@fontsource/poppins/latin-ext-700.css";
+import "@fontsource/noto-sans/latin-ext-400.css";
+import "@fontsource/noto-sans/latin-ext-600.css";
+// Preload só do arquivo do corpo (skill tipografia-e-cor): é o texto que aparece primeiro.
+import notoSans400 from "@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff2?url";
+import "../styles/global.css";
+import { SITE, url, type PerguntaFaq } from "../conteudo/site";
+import { ClientRouter } from "astro:transitions";
+import { getImage } from "astro:assets";
+import post1 from "../assets/img/DeQyDjqIQsF.jpg";
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  noindex?: boolean; // força noindex numa página (ex.: 404). O padrão vem de SITE.seo.noindex
+  faq?: PerguntaFaq[]; // se vier com itens, gera o JSON-LD FAQPage
+}
+const { titulo, descricao, noindex = SITE.seo.noindex, faq = [] } = Astro.props;
+const { prestador } = SITE;
+const ogImagem = await getImage({ src: post1, width: 1080, format: "jpg" });
+const e404 = /\/404\/?$/.test(Astro.url.pathname);
+const canonica = new URL(Astro.url.pathname, prestador.urlSite).href;
+
+// Dados estruturados: só o que é real. Campos vazios ficam de fora (nada de nota, avaliação ou endereço inventado).
+const negocio: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": SITE.seo.tipoSchema,
+  name: prestador.nome,
+  description: SITE.seo.descricao,
+  url: prestador.urlSite,
+};
+if (prestador.cidade) negocio.areaServed = { "@type": "City", name: prestador.cidade };
+if (prestador.whatsapp) negocio.telephone = `+${prestador.whatsapp}`;
+if (prestador.razaoSocial) negocio.legalName = prestador.razaoSocial;
+if (prestador.cnpj) negocio.taxID = prestador.cnpj;
+if (prestador.endereco) negocio.address = prestador.endereco;
+if (prestador.instagram) negocio.sameAs = [prestador.instagram];
+
+const faqLd =
+  faq.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.pergunta,
+          acceptedAnswer: { "@type": "Answer", text: f.resposta },
+        })),
+      }
+    : null;
+---
+<!doctype html>
+<html lang="pt-BR" data-reducao={SITE.movimento.respeitarReducao ? "on" : "off"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {/* noindex: ligado no desenvolvimento. Desligue em site.ts (seo.noindex) só depois dos portões de publicação. */}
+    {noindex && <meta name="robots" content="noindex" />}
+    {/* A 404 não tem endereço próprio no GitHub Pages (é servida como 404.html): sem canonical nem og:url */}
+    {!e404 && <link rel="canonical" href={canonica} />}
+    <meta name="theme-color" content="#F7F6FC" />
+    <link rel="icon" href={url("favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={url("sitemap.xml")} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={prestador.nome} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    {!e404 && <meta property="og:url" content={canonica} />}
+    <meta property="og:image" content={new URL(ogImagem.src, prestador.urlSite + "/").href} />
+
+    <!-- Preload só da fonte do corpo -->
+    <link rel="preload" as="font" type="font/woff2" href={notoSans400} crossorigin />
+
+    <!-- Navegação entre páginas sem recarregar, com transição (src/lib/transicao.ts) -->
+    <ClientRouter />
+
+    <!-- Movimento: marca o <html> antes da primeira pintura para a hero começar oculta e entrar coreografada.
+         Não marca se o visitante pediu menos movimento e o site respeita isso (data-reducao="on").
+         Rede de segurança: se o movimento.ts não confirmar em 2,5 s, a classe sai e tudo aparece. -->
+    <script is:inline>
+      (function () {
+        var raiz = document.documentElement;
+        var reduzir = raiz.getAttribute("data-reducao") === "on" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduzir) return;
+        raiz.classList.add("js-mov");
+        setTimeout(function () {
+          if (!window.__movimento) raiz.classList.remove("js-mov");
+        }, 2500);
+      })();
+    </script>
+
+    <script is:inline>
+      // COMPARAÇÃO (temporário): ?paralaxe=0 desliga o paralaxe (manchas e camadas da hero); ?paralaxe=1 religa.
+      // A escolha fica guardada na aba e vale ao trocar de página.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get("paralaxe");
+          if (q !== null) sessionStorage.setItem("sem-paralaxe", q === "0" ? "1" : "0");
+          var aplicar = function () {
+            document.documentElement.classList.toggle("sem-paralaxe", sessionStorage.getItem("sem-paralaxe") === "1");
+          };
+          aplicar();
+          document.addEventListener("astro:after-swap", aplicar);
+        } catch (e) {}
+      })();
+    </script>
+
+    <script is:inline>
+      // Ao abrir ou recarregar, começa no topo. No "voltar" do navegador, a posição anterior é restaurada.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if ("scrollRestoration" in history) {
+          var voltar = nav && nav.type === "back_forward";
+          history.scrollRestoration = voltar ? "auto" : "manual";
+          if (!voltar && !location.hash) window.scrollTo(0, 0);
+        }
+      } catch (e) {}
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(negocio)} />
+    {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
+  </head>
+  <body class="min-h-dvh">
+    <!-- Lente do vidro líquido: ruído suave (feTurbulence) desloca o fundo atrás do vidro (feDisplacementMap).
+         Usada por .vidro-liquido via backdrop-filter: url(#lente-liquida). O movimento.ts faz a lente ondular. -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <filter id="lente-liquida" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="ruido" />
+        <feGaussianBlur in="ruido" stdDeviation="2" result="ruidoSuave" />
+        <feDisplacementMap in="SourceGraphic" in2="ruidoSuave" scale="38" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-card focus:px-4 focus:py-3 focus:rounded-tile"
+      >Pular para o conteúdo</a
+    >
+    <slot />
+    <script>
+      import "../scripts/movimento";
+    </script>
+  </body>
+</html>

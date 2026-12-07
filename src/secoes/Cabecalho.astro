@@ -1,0 +1,106 @@
+---
+// Menu de vidro sticky.
+// - Página com hero: coloque o <Cabecalho> logo DEPOIS do <Hero>. Ele pousa na base da hero e gruda no topo ao rolar.
+// - Página sem hero (privacidade, 404): coloque no começo. Ele já nasce no topo, sticky desde o início.
+// A sentinela de 1 px logo acima avisa ao movimento.ts quando o menu grudou (data-grudado="true"):
+// o vidro fica mais intenso, a sombra aparece e o menu comprime com mola.
+// Os links vêm das seções presentes (linksDoMenu em site.ts): seção vazia não entra no menu.
+// O botão de contato é um link wa.me (funciona sem JS); com JS, abre o painel de perguntas.
+// Abaixo de 1024 px os links não cabem na pílula: o botão "Menu" abre um painel de vidro com eles
+// (aria-expanded, Esc fecha, clique fora fecha, tocar num link fecha e rola até a seção).
+import BotaoWhatsApp from "../componentes/BotaoWhatsApp.astro";
+import Logo from "../componentes/Logo.astro";
+import { url } from "../conteudo/site";
+
+interface Props {
+  nome: string;
+  links: { href: string; texto: string }[];
+  numero: string;
+  abertura: string;
+  textoBotao: string;
+}
+const { nome, links, numero, abertura, textoBotao } = Astro.props;
+---
+<div data-sentinela-menu aria-hidden="true" class="h-px -mb-px"></div>
+<header data-menu data-grudado="false" class="menu sticky top-0 z-50 px-3 py-[10px]">
+  <nav
+    aria-label="Principal"
+    class="menu-nav vidro vidro-liquido mx-auto rounded-pill flex items-center justify-between gap-2 pl-4 pr-2"
+  >
+    <a href={url()} data-logo-topo class="flex items-center gap-2.5 min-h-11 min-w-0 lg:shrink-0 rounded-pill" aria-label={`${nome}, início`}>
+      <Logo tamanho={30} />
+      <span class="font-display font-bold text-destaque text-primary truncate">{nome}</span>
+    </a>
+    {links.length > 0 && (
+      <ul class="hidden lg:flex items-center gap-0.5 text-pequeno whitespace-nowrap">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="flex items-center min-h-11 px-2.5 xl:px-3 rounded-pill hover:bg-glass-hover transition-colors">
+              {l.texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {links.length > 0 && (
+      <button
+        type="button"
+        class="menu-abrir lg:hidden ml-auto inline-flex items-center gap-2 min-h-11 px-3 rounded-pill text-pequeno font-semibold hover:bg-glass-hover"
+        aria-expanded="false"
+        aria-controls="menu-painel"
+        data-menu-abrir
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path class="menu-traco menu-traco-1" d="M4 8h16" /><path class="menu-traco menu-traco-2" d="M4 16h16" />
+        </svg>
+        Menu
+      </button>
+    )}
+    <BotaoWhatsApp
+      numero={numero}
+      abertura={abertura}
+      texto={textoBotao}
+      estilo="escuro"
+      class="min-h-11 px-5 text-corpo shrink-0"
+    />
+  </nav>
+  {links.length > 0 && (
+    <div id="menu-painel" class="menu-painel vidro vidro-painel lg:hidden" data-menu-painel data-lenis-prevent hidden>
+      <ul class="flex flex-col">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="flex items-center min-h-12 px-4 rounded-tile text-corpo hover:bg-glass-hover">{l.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</header>
+
+<script>
+  // Monta a cada página (ClientRouter).
+  function montarMenu() {
+    const botao = document.querySelector<HTMLButtonElement>("[data-menu-abrir]");
+    const painel = document.querySelector<HTMLElement>("[data-menu-painel]");
+    if (!botao || !painel) return;
+    const ac = new AbortController();
+    const sinal = { signal: ac.signal };
+    const abrir = (sim: boolean) => {
+      botao.setAttribute("aria-expanded", String(sim));
+      painel.hidden = !sim;
+      if (sim) requestAnimationFrame(() => painel.classList.add("aberto"));
+      else painel.classList.remove("aberto");
+    };
+    botao.addEventListener("click", () => abrir(botao.getAttribute("aria-expanded") !== "true"), sinal);
+    painel.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) abrir(false); }, sinal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !painel.hidden) { abrir(false); botao.focus(); }
+    }, sinal);
+    document.addEventListener("pointerdown", (e) => {
+      if (!painel.hidden && !painel.contains(e.target as Node) && !botao.contains(e.target as Node)) abrir(false);
+    }, sinal);
+    matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) abrir(false); }, sinal);
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  }
+  document.addEventListener("astro:page-load", montarMenu);
+</script>

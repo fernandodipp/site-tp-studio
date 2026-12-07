@@ -1,0 +1,51 @@
+---
+// Página inicial da TP Studio Labs: monta as seções na ordem do site do CEO.
+// Todo o conteúdo vem de src/conteudo/site.ts.
+// Receita premium: hero em tela cheia, menu logo DEPOIS dela (gruda no topo ao rolar),
+// seções sem divisória (fluem por manchas de luz). O movimento.ts é carregado no Base.astro.
+import Base from "../layouts/Base.astro";
+import { SITE, linksDoMenu } from "../conteudo/site";
+import { transicaoPagina } from "../lib/transicao";
+import Cabecalho from "../secoes/Cabecalho.astro";
+import Hero from "../secoes/Hero.astro";
+import Servicos from "../secoes/Servicos.astro";
+import Engenharia from "../secoes/Engenharia.astro";
+import Projetos from "../secoes/Projetos.astro";
+import Fluxo from "../secoes/Fluxo.astro";
+import Musica from "../secoes/Musica.astro";
+import Historia from "../secoes/Historia.astro";
+import Novidades from "../secoes/Novidades.astro";
+import Faq from "../secoes/Faq.astro";
+import CtaFinal from "../secoes/CtaFinal.astro";
+import Rodape from "../secoes/Rodape.astro";
+import PainelWhatsApp from "../componentes/PainelWhatsApp.astro";
+import CtaFixo from "../componentes/CtaFixo.astro";
+
+const { prestador, whatsapp } = SITE;
+const numero = prestador.whatsapp;
+const abertura = whatsapp.abertura;
+---
+<Base titulo={SITE.seo.titulo} descricao={SITE.seo.descricao} faq={SITE.faq.itens}>
+  <main id="conteudo" transition:animate={transicaoPagina}>
+    <Hero hero={SITE.hero} numero={numero} abertura={abertura} />
+    <Cabecalho
+      nome={prestador.nome}
+      links={linksDoMenu(SITE)}
+      numero={numero}
+      abertura={abertura}
+      textoBotao={SITE.cabecalho.botao}
+    />
+    <Servicos secao={SITE.servicos} />
+    <Engenharia secao={SITE.engenharia} />
+    <Projetos secao={SITE.projetos} />
+    <Fluxo secao={SITE.trilha} />
+    <Musica secao={SITE.musica} />
+    <Historia secao={SITE.historia} />
+    <Novidades secao={SITE.novidades} />
+    <Faq secao={SITE.faq} />
+    <CtaFinal cta={SITE.ctaFinal} numero={numero} abertura={abertura} />
+  </main>
+  <Rodape prestador={prestador} abertura={abertura} textos={SITE.rodape} />
+  <CtaFixo numero={numero} abertura={abertura} texto={whatsapp.ctaFixo} />
+  <PainelWhatsApp numero={numero} whatsapp={whatsapp} />
+</Base>

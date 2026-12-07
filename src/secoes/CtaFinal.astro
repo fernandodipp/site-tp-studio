@@ -1,0 +1,22 @@
+---
+// Chamada final em bloco de obsidiana (escuro polido, com reflexo e luz que segue o cursor).
+// Título, botão com verbo específico e uma frase curta que tira o receio de chamar.
+import type { CtaFinal } from "../conteudo/site";
+import BotaoWhatsApp from "../componentes/BotaoWhatsApp.astro";
+
+interface Props {
+  cta: CtaFinal;
+  numero: string;
+  abertura: string;
+}
+const { cta, numero, abertura } = Astro.props;
+---
+<section aria-labelledby="cta-final-titulo" class="ambiente px-6 py-14 md:py-20" data-revela>
+  <div data-inclina class="obsidiana mx-auto max-w-5xl rounded-feature text-text-inverse px-6 py-12 md:px-14 md:py-16 flex flex-col items-center text-center gap-5">
+    <h2 id="cta-final-titulo" data-revela-item class="text-text-inverse max-w-[22ch]">{cta.titulo}</h2>
+    <div data-revela-item class="flex flex-col items-center gap-3 w-full">
+      <BotaoWhatsApp numero={numero} abertura={abertura} texto={cta.botao} estilo="claro" class="w-full sm:w-auto" />
+      <p class="text-pequeno text-text-inverse-muted max-w-[44ch]">{cta.notaReceio}</p>
+    </div>
+  </div>
+</section>

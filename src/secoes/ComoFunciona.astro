@@ -1,0 +1,52 @@
+---
+// "Como funciona" em etapas (lista ordenada: o leitor de tela anuncia "1 de 3").
+// Variantes (secao.variante em site.ts):
+// - "linha-luz" (padrão): uma linha de luz se desenha com a rolagem e acende cada etapa (cartões de cerâmica).
+//   Celular: linha vertical à esquerda. Desktop: horizontal, ligando os centros das etapas. Ideal: 3 ou 4 etapas.
+// - "lista": números em círculo, sem efeito (a versão antiga).
+// Sem JS ou com movimento reduzido: a linha aparece inteira e todas as etapas acesas.
+// Some se a lista vier vazia.
+import type { SecaoPassos } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: SecaoPassos }
+const { secao } = Astro.props;
+const variante = secao.variante ?? "linha-luz";
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      {variante === "linha-luz" ? (
+        <div class="relative mt-12" data-linha-luz style={`--n:${secao.itens.length}`}>
+          <div class="linha-luz" aria-hidden="true"><span class="linha-luz-fio"></span></div>
+          <ol class="etapas profundo">
+            {secao.itens.map((p, i) => (
+              <li data-inclina data-etapa data-onda class="ceramica elevavel rounded-card p-5 flex flex-col gap-2">
+                <span class="no-luz" aria-hidden="true"></span>
+                <span class="camada-z font-display font-bold text-accent text-pequeno" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{p.titulo}</h3>
+                <p class="text-text-muted text-corpo">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <ol class="mt-8 grid gap-5 md:grid-flow-col md:auto-cols-fr">
+          {secao.itens.map((p, i) => (
+            <li class="flex gap-4 md:flex-col" data-onda>
+              <span
+                class="shrink-0 grid place-items-center size-11 rounded-pill botao-escuro font-display font-bold text-destaque"
+                aria-hidden="true"
+              >{i + 1}</span>
+              <div class="flex flex-col gap-1">
+                <h3>{p.titulo}</h3>
+                <p class="text-text-muted text-corpo">{p.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+)}

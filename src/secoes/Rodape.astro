@@ -1,0 +1,93 @@
+---
+// Rodapé. ORDEM FIXA (não mude):
+//   1. Dados legais: nome ou razão social, CNPJ, endereço (se houver), link da política de privacidade
+//   2. Contato
+//   3. Crédito do desenvolvedor (skill creditos-desenvolvedor)
+//   4. Decoração (marca grande), só depois de tudo, sem cortar nem esconder nada em 360 px
+// Campo vazio vira um comentário <!-- PENDENTE --> no HTML (busque "PENDENTE" no dist/ para achar).
+// data-esconde-cta: aqui o botão fixo do celular some, para não cobrir o texto legal.
+// Fundo: a superfície escurece em gradiente até a obsidiana, sem linha de corte (.rodape-obsidiana).
+// O texto só começa onde o fundo já é sólido (pt-40). Nenhum dado legal é animado: fica sempre visível.
+import { url, type ConteudoSite, type Prestador } from "../conteudo/site";
+import { linkWhatsApp } from "../lib/whatsapp";
+
+interface Props {
+  prestador: Prestador;
+  abertura: string;
+  textos: ConteudoSite["rodape"];
+}
+const { prestador, abertura, textos } = Astro.props;
+const ano = new Date().getFullYear();
+const pendente = (campo: string) => `<!-- PENDENTE: ${campo} (revisão jurídica no Projeto) -->`;
+---
+<footer class="rodape-obsidiana text-text-inverse px-6 pt-40 pb-[max(2.5rem,env(safe-area-inset-bottom))] md:pt-48" data-esconde-cta>
+  <div class="mx-auto max-w-5xl grid gap-8 md:grid-cols-2 text-pequeno leading-relaxed">
+    <!-- 1. Dados legais -->
+    <div class="flex flex-col gap-1 text-text-inverse-muted min-w-0">
+      <p class="font-display font-bold text-corpo text-text-inverse break-words">
+        © {ano} {prestador.razaoSocial || prestador.nome}
+      </p>
+      {!prestador.razaoSocial && <Fragment set:html={pendente("razão social")} />}
+      {prestador.razaoSocial && prestador.razaoSocial !== prestador.nome && <p>{prestador.nome}</p>}
+      {prestador.cnpj ? (
+        <p>{textos.rotuloCnpj} {prestador.cnpj}</p>
+      ) : (
+        <Fragment set:html={pendente("CNPJ")} />
+      )}
+      {prestador.endereco && <p class="break-words">{prestador.endereco}</p>}
+      <p class="flex flex-wrap gap-x-5">
+        <a href={url("privacidade/")} class="inline-flex items-center min-h-11 underline underline-offset-4 text-text-inverse">
+          {textos.textoPrivacidade}
+        </a>
+        <a href={url("termos/")} class="inline-flex items-center min-h-11 underline underline-offset-4 text-text-inverse">
+          {textos.textoTermos}
+        </a>
+      </p>
+    </div>
+
+    <!-- 2. Contato -->
+    <div class="flex flex-col gap-1 text-text-inverse-muted md:items-end md:text-right min-w-0">
+      <p class="font-display font-bold text-corpo text-text-inverse">{textos.rotuloContato}</p>
+      <p>{textos.frase}</p>
+      <ul class="flex flex-wrap gap-x-5 md:justify-end">
+        <li>
+          <a
+            href={linkWhatsApp(prestador.whatsapp, abertura)}
+            target="_blank"
+            rel="noopener"
+            data-zap-abrir
+            class="inline-flex items-center min-h-11 underline underline-offset-4 text-text-inverse"
+          >WhatsApp</a>
+          {!prestador.whatsapp && <Fragment set:html="<!-- PENDENTE: número do WhatsApp -->" />}
+        </li>
+        {textos.links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center min-h-11 underline underline-offset-4 text-text-inverse"
+            >{l.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. Crédito do desenvolvedor: discreto, menor que o resto, cor herdada com opacidade -->
+  <p class="mx-auto max-w-5xl mt-10 text-legenda text-center text-text-inverse-muted">
+    <a
+      class="credito-dev inline-flex items-center min-h-11 opacity-75 hover:opacity-100 hover:underline focus-visible:opacity-100 focus-visible:underline underline-offset-2 transition-opacity motion-reduce:transition-none"
+      href="https://fernandodipp.pages.dev/"
+      target="_blank"
+      rel="noopener"
+    >Desenvolvido por Fernando Dipp</a>
+  </p>
+
+  <!-- 4. Decoração: nome grande, decorativo. Fica por último e só corta a si mesmo (overflow no próprio bloco). -->
+  <div class="mx-auto max-w-5xl mt-6 overflow-hidden" aria-hidden="true">
+    <p class="font-display font-bold leading-none tracking-tight text-white/[0.06] text-[clamp(2.5rem,1rem+8vw,7rem)] whitespace-nowrap select-none">
+      {prestador.nome}
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,162 @@
+/* =====================================================================
+   TOKENS DA TP STUDIO LABS (receita base premium sobre a identidade da marca).
+   Cores da marca vêm do DESIGN.md: violeta (#6847F0), noite (#12143A), lavanda.
+   O site agora é claro (padrão da receita); a noite da marca vira a obsidiana,
+   o rodapé e os detalhes escuros. Decisão registrada no RELATORIO.md.
+
+   Contraste (WCAG AA, texto normal pede 4,5:1), conferido:
+   - text (#0B0D1F) sobre surface (#F7F6FC) ............ 17,9:1
+   - text-muted (#4A4870) sobre surface ................ 8,0:1
+   - text-muted sobre soft (#EEEBFB) ................... 7,3:1
+   - branco sobre accent (#6847F0) ..................... 5,6:1 (reflexo do botão a 6%: ainda > 4,5:1)
+   - accent sobre surface .............................. 5,2:1 (links e selos)
+   - accent sobre accent-soft (#E7E3FF), só ícones ..... 4,49:1 (ícone pede 3:1; texto usa accent-strong: 5,37:1)
+   - text-inverse-muted (#B4B2D4) sobre primary (#12143A) 8,6:1
+   ===================================================================== */
+@theme {
+  /* ---------- Cores ---------- */
+  --color-primary: #12143A; /* noite da marca: botão do menu, obsidiana (CTA final), rodapé */
+  --color-accent: #6847F0; /* violeta da marca: botão principal, ícones, foco */
+  --color-accent-strong: #5A3BE0; /* violeta no hover */
+  --color-accent-soft: #E7E3FF; /* lavanda clara: fundo de ícones e manchas de luz */
+  --color-surface: #F7F6FC; /* fundo da página (branco levemente lavanda) */
+  --color-soft: #EEEBFB; /* tom claro secundário (manchas, prévia do painel) */
+  --color-card: #FFFFFF; /* cartão (base da cerâmica) */
+  --color-text: #0B0D1F; /* texto */
+  --color-text-muted: #4A4870; /* texto suave */
+  --color-text-inverse: #EEEDF6; /* texto sobre fundo escuro */
+  --color-text-inverse-muted: #B4B2D4; /* texto suave sobre fundo escuro */
+  --color-on-accent: #FFFFFF; /* texto sobre o violeta */
+  --color-border: #DEDAF2; /* só em campos de formulário (nunca entre partes nem em cartões) */
+  --color-glass: rgba(255, 255, 255, 0.62); /* vidro do menu grudado */
+  --color-glass-hover: rgba(18, 20, 58, 0.06); /* hover dos links no vidro */
+  --color-luz: #FFD9A0; /* luz quente (âmbar): linha de luz, brilho da obsidiana, mancha quente */
+  --color-lavanda: #B9B3FF; /* lavanda da marca: brilho frio sobre o escuro */
+  --color-whatsapp: #1FA855; /* verde do WhatsApp: só no botão "Enviar" do painel */
+
+  /* ---------- Fontes (Fontsource, importadas em Base.astro) ----------
+     Par 7 do banco (skill tipografia-e-cor): Poppins + Noto Sans, o mesmo do site do CEO (DESIGN.md).
+     Alerta do par: Poppins perde legibilidade em tamanho pequeno, então fica em títulos, botões e números grandes.
+     4 pesos no total: Poppins 600 e 700, Noto Sans 400 e 600. */
+  --font-display: "Poppins", Arial, sans-serif; /* títulos e botões */
+  --font-body: "Noto Sans", Verdana, sans-serif; /* texto corrido */
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace; /* só na janela de código */
+
+  /* ---------- Escala tipográfica fluida (razão ~1,25), em rem + vw: o zoom continua funcionando ----------
+     Cada token vira classe: text-corpo, text-pequeno... Sem suporte a clamp(), a classe é ignorada
+     e o texto herda o tamanho fixo do <body> (1rem), que é legível. */
+  --text-legenda: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); /* 13–14 px: legendas, rótulos em caixa alta */
+  --text-pequeno: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem); /* 14–15 px: etiquetas, selos, menu */
+  --text-corpo: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem); /* 16–17 px: texto corrido e de cartões (mínimo 16 px) */
+  --text-destaque: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17–20 px: texto de apoio (lead) */
+  --text-titulo-3: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem); /* 18–21 px: h3 */
+  --text-titulo-2: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem); /* 28–40 px: h2 */
+  --text-titulo-1: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem); /* 36–60 px: h1 das páginas internas */
+  --text-heroi: clamp(2.25rem, 1.2rem + 4.6vw, 4.625rem); /* 36–74 px: h1 da hero */
+
+  /* ---------- Raios ---------- */
+  --radius-tile: 12px; /* campos, ícones */
+  --radius-card: 18px; /* cartões */
+  --radius-feature: 26px; /* blocos grandes, painel */
+  --radius-pill: 999px; /* botões e menu */
+
+  /* ---------- Sombras com utilitário (shadow-card, shadow-feature...): usam as 3 camadas abaixo ---------- */
+  --shadow-card: var(--sombra-1);
+  --shadow-feature: var(--sombra-2);
+  --shadow-glass: var(--especular-vidro), var(--sombra-1);
+  --shadow-botao: var(--especular-vidro), var(--sombra-1);
+
+  /* ---------- Movimento ---------- */
+  --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1); /* saída suave, usada nas entradas */
+  --ease-volta: cubic-bezier(0.34, 1.56, 0.64, 1); /* volta do botão com leve sobra */
+}
+
+/* =====================================================================
+   FÍSICA VISUAL (receita base premium, aprovada em 2026-12-01).
+   Uma fonte de luz só: em cima, à esquerda. Sombras caem para baixo e um pouco para a direita.
+   Fica fora do @theme porque não gera utilitário; vira variável CSS comum.
+   ===================================================================== */
+
+/* Variáveis registradas: assim a luz pode ser animada (transição de --luz-forca no hover,
+   e o movimento.ts move --luz-x/--luz-y com o cursor sem salto). */
+@property --luz-x { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
+@property --luz-y { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --luz-forca { syntax: "<number>"; inherits: true; initial-value: 0.7; }
+/* Tom da luz localizada na obsidiana (esfria no hover, com transição de cor real) */
+@property --tom-luz { syntax: "<color>"; inherits: true; initial-value: #FFD9A0; }
+
+:root {
+  --luz-x: 20%;
+  --luz-y: 0%;
+  --luz-forca: 0.7;
+  --tom-luz: var(--color-luz);
+  --tom-luz-frio: #B9B3FF; /* lavanda */ /* tom que a obsidiana assume no hover */
+
+  /* Tinta das sombras (R G B). Nunca preto puro: tingida com a noite e o violeta da marca. */
+  --tinta-contato: 20 18 48; /* noite da marca */
+  --tinta-elevacao: 58 42 120; /* índigo */
+  --tinta-ambiente: 104 71 240; /* violeta */
+
+  /* Sombras em 3 camadas: contato (curta, escura) + elevação (média) + ambiente (longa, difusa) */
+  --sombra-contato: 1px 1px 2px rgb(var(--tinta-contato) / 0.16), 0 1px 1px rgb(var(--tinta-contato) / 0.08);
+  --sombra-1:
+    1px 1px 2px rgb(var(--tinta-contato) / 0.14),
+    3px 6px 14px -4px rgb(var(--tinta-elevacao) / 0.16),
+    8px 22px 44px -18px rgb(var(--tinta-ambiente) / 0.16);
+  --sombra-2:
+    1px 2px 3px rgb(var(--tinta-contato) / 0.14),
+    5px 12px 24px -8px rgb(var(--tinta-elevacao) / 0.2),
+    14px 36px 70px -24px rgb(var(--tinta-ambiente) / 0.22);
+  --sombra-3:
+    1px 2px 4px rgb(var(--tinta-contato) / 0.12),
+    8px 20px 36px -10px rgb(var(--tinta-elevacao) / 0.24),
+    22px 56px 110px -30px rgb(var(--tinta-ambiente) / 0.3);
+  /* Objeto escuro (obsidiana): sombra mais densa, porque a massa é maior */
+  --sombra-obsidiana:
+    1px 2px 4px rgb(var(--tinta-contato) / 0.3),
+    10px 26px 50px -14px rgb(var(--tinta-contato) / 0.45),
+    28px 70px 130px -36px rgb(var(--tinta-ambiente) / 0.38);
+
+  /* Brilho especular: fio de luz no topo e fio de sombra embaixo */
+  --especular: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgb(var(--tinta-elevacao) / 0.07);
+  --especular-vidro: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+  --especular-escuro: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+
+  /* Aro translúcido do vidro e da obsidiana (pseudo-elemento com máscara: 1 px de luz, não de traço) */
+  --aro-vidro: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 38%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.55));
+  --aro-escuro: linear-gradient(140deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.04) 40%, rgba(255, 217, 160, 0.06) 70%, rgba(255, 255, 255, 0.18));
+
+  /* Reflexo diagonal (faixa de luz a 115°) */
+  --reflexo: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.28) 44%, rgba(255, 255, 255, 0.06) 52%, transparent 60%);
+
+  /* Grão: ruído SVG (feTurbulence) em data URI, para dar matéria às superfícies */
+  --grao-escuro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .12 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grao-claro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Manchas de luz do ambiente (fundo contínuo entre seções). Derivadas das cores acima:
+     trocar a paleta já troca as manchas. */
+  --mancha-1: color-mix(in srgb, var(--color-accent-soft) 75%, transparent);
+  --mancha-2: color-mix(in srgb, var(--color-luz) 50%, transparent);
+  --mancha-3: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --mancha-4: color-mix(in srgb, var(--color-soft) 95%, transparent);
+
+  /* Profundidade */
+  --perspectiva: 1200px;
+  --z-camada: 28px; /* quanto a camada interna (número, rótulo) sobe quando o cartão inclina */
+
+  /* Movimento: molas calculadas de uma mola amortecida real (zeta .716 e .627) */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --mola-suave: var(--ease-expo); /* reserva para navegador sem linear() */
+  --mola-viva: var(--ease-expo);
+  --dur-toque: 140ms; /* pressionar: rápido */
+  --dur-mola: 620ms; /* a mola precisa desse tempo para assentar */
+  --dur-luz: 420ms;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* sobra de 4% */
+    --mola-suave: linear(0, 0.031, 0.109, 0.215, 0.333, 0.453, 0.567, 0.67, 0.76, 0.835, 0.897, 0.944, 0.98, 1.006, 1.023, 1.034, 1.039, 1.04, 1.038, 1.035, 1.031, 1.026, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1);
+    /* sobra de 8% */
+    --mola-viva: linear(0, 0.047, 0.161, 0.311, 0.47, 0.622, 0.756, 0.866, 0.951, 1.011, 1.05, 1.072, 1.08, 1.078, 1.07, 1.059, 1.046, 1.033, 1.022, 1.013, 1.006, 1, 0.997, 0.995, 0.994, 0.994, 0.994, 0.995, 0.996, 0.997, 1);
+  }
+}
