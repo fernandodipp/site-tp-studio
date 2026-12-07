@@ -1,0 +1,42 @@
+---
+// "Vem aí a família TP Studio Labs": posts reais do Instagram, como cartões de cerâmica que inclinam.
+import { Image } from "astro:assets";
+import type { Novidades } from "../conteudo/site";
+import Icone from "../componentes/Icone.astro";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Novidades }
+const { secao } = Astro.props;
+---
+<section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+  <div class="mx-auto max-w-5xl flex flex-col gap-8">
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <TituloSecao titulo={secao.titulo} intro={secao.texto} idTitulo={`${secao.id}-titulo`} />
+      <a
+        href={secao.botao.href}
+        target="_blank"
+        rel="noopener"
+        class="botao botao-contorno self-start md:self-end shrink-0"
+        data-revela-item
+      >
+        <Icone nome="instagram" tamanho={20} />
+        <span>{secao.botao.texto}</span>
+      </a>
+    </div>
+    <ul class="profundo grid grid-cols-2 gap-4 md:grid-cols-4">
+      {secao.posts.map((p) => (
+        <li data-onda>
+          <a
+            href={p.href}
+            target="_blank"
+            rel="noopener"
+            data-inclina
+            class="post ceramica elevavel block rounded-card overflow-hidden touch-pan-y"
+          >
+            <Image src={p.imagem} alt={p.alt} widths={[240, 480]} sizes="(min-width: 768px) 240px, 45vw" class="w-full h-auto block" loading="lazy" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

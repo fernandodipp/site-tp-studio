@@ -1,0 +1,32 @@
+---
+// Depoimentos em cartões de cerâmica (sem borda).
+// AVISO: só depoimentos REAIS e AUTORIZADOS por escrito por quem falou. Nunca invente nem edite o sentido.
+// Sem depoimentos reais, deixe a lista vazia: a seção some (e sai do menu).
+import type { Secao, Depoimento } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Secao<Depoimento> }
+const { secao } = Astro.props;
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      <ul class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {secao.itens.map((d) => (
+          <li data-onda>
+            <figure class="ceramica h-full rounded-card p-6 flex flex-col gap-4">
+              <blockquote class="text-corpo leading-relaxed">
+                <p>“{d.texto}”</p>
+              </blockquote>
+              <figcaption class="mt-auto text-pequeno">
+                <span class="font-semibold text-text">{d.nome}</span>
+                {d.contexto && <span class="block text-text-muted">{d.contexto}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

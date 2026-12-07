@@ -1,0 +1,44 @@
+---
+// Trilha em forma livre: cartões em zigue-zague com rotação leve, ligados por setas desenhadas à mão.
+// As setas (SVG) são traçadas pelo movimento.ts a partir da posição REAL dos cartões e se desenham
+// com a rolagem; cada cartão cai e se encaixa com mola quando a seta chega nele.
+// Celular: uma coluna com deslocamento alternado. O DOM é uma <ol>: o leitor de tela anuncia "1 de 4".
+// Sem JS ou com movimento reduzido: cartões no lugar e setas inteiras, paradas.
+// Some se a lista vier vazia. Ideal: 3 a 6 itens.
+import type { Secao, ItemTrilha } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Secao<ItemTrilha> }
+const { secao } = Astro.props;
+
+// Posições no desktop (zigue-zague): esquerda, direita, esquerda... com sobreposição vertical leve.
+// --giro: rotação leve e alternada. Tudo calculado aqui, então qualquer quantidade de itens funciona.
+const GIROS = [-2.5, 2, -1.5, 3, -1, 1.5];
+const posicao = (i: number, total: number) => {
+  const ultimoSozinho = i === total - 1 && total % 2 === 1 && total > 2;
+  const ml = ultimoSozinho ? "28%" : i % 2 === 0 ? (i % 4 === 0 ? "0%" : "4%") : i % 4 === 1 ? "57%" : "55%";
+  const mt = i === 0 ? "0px" : ultimoSozinho ? "48px" : "-56px";
+  return `--ml:${ml};--mt:${mt};--w:${ultimoSozinho ? "44%" : "40%"};--giro:${GIROS[i % GIROS.length]}deg`;
+};
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      <div class="relative mt-10 md:mt-14" data-trilha>
+        <svg class="trilha-setas" aria-hidden="true" focusable="false" data-setas></svg>
+        <ol class="trilha profundo">
+          {secao.itens.map((item, i) => (
+            <li data-inclina data-passo={i} style={posicao(i, secao.itens.length)} class="passo ceramica elevavel rounded-card p-5 flex flex-col gap-3">
+              <span class="camada-z ladrilho bg-accent-soft text-primary size-16 rounded-tile grid place-items-center font-display font-bold text-[1.625rem] tracking-[-0.02em]" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3>{item.titulo}</h3>
+              <p class="text-text-muted text-corpo">{item.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+)}

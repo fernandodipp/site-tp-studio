@@ -1,0 +1,227 @@
+---
+// Painel de perguntas rápidas antes do WhatsApp (skill formulario-whatsapp-prestador).
+// Tudo opcional, no máximo 4 perguntas, prévia ao vivo e atalho "chamar direto".
+// Nada é gravado em servidor: o painel só monta o texto do link wa.me.
+// Sem JS, os botões com data-zap-abrir continuam sendo links wa.me e o painel nunca aparece.
+// Receita premium: vidro claro, sem linhas internas (separação por espaço e luz).
+// data-lenis-prevent: a roda do mouse rola o painel (e não a página por trás, que o Lenis controla).
+// Com o ClientRouter, o script monta de novo a cada página (astro:page-load).
+import type { WhatsApp } from "../conteudo/site";
+import { linkWhatsApp } from "../lib/whatsapp";
+
+interface Props {
+  numero: string;
+  whatsapp: WhatsApp;
+}
+const { numero, whatsapp } = Astro.props;
+const { abertura, painel } = whatsapp;
+const perguntas = painel.perguntas.slice(0, 4); // regra de UX: no máximo 4 perguntas
+---
+<dialog
+  id="painel-zap"
+  aria-labelledby="painel-zap-titulo"
+  data-lenis-prevent
+  class="vidro vidro-painel m-0 mt-auto md:m-auto w-full max-w-full md:max-w-lg max-h-[92dvh] rounded-t-feature md:rounded-feature text-text p-0 backdrop:bg-primary/50"
+>
+  <form method="dialog" class="flex flex-col max-h-[92dvh]" data-zap-form data-abertura={abertura} data-numero={numero}>
+    <div class="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
+      <div>
+        <h2 id="painel-zap-titulo" class="text-[1.375rem]">{painel.titulo}</h2>
+        <p class="text-pequeno text-text-muted mt-1">{painel.subtitulo}</p>
+      </div>
+      <button
+        type="button"
+        data-zap-fechar
+        class="fechar ceramica shrink-0 size-11 rounded-pill grid place-items-center text-[1.375rem] leading-none"
+        aria-label="Fechar"
+      >×</button>
+    </div>
+
+    <div data-lenis-prevent class="overflow-y-auto overscroll-contain px-5 py-4 flex flex-col gap-5">
+      {perguntas.map((q) => (
+        <fieldset data-pergunta={q.id} data-msg={q.msg}>
+          <legend class="font-display font-bold text-corpo mb-2">{q.rotulo}</legend>
+          <div class="flex flex-wrap gap-2">
+            {q.opcoes.map((o) => (
+              <label class="chip">
+                <input type="radio" name={`zap-${q.id}`} value={o} class="sr-only" />
+                <span>{o}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      {painel.pedirNome && (
+        <label class="flex flex-col gap-1">
+          <span class="font-display font-bold text-corpo">
+            {painel.rotuloNome} <span class="font-normal text-text-muted text-pequeno">{painel.rotuloOpcional}</span>
+          </span>
+          <input
+            type="text"
+            name="nome"
+            maxlength="60"
+            enterkeyhint="send"
+            autocomplete="given-name"
+            class="min-h-12 rounded-tile border border-border px-3 text-corpo bg-surface"
+            data-zap-nome
+          />
+        </label>
+      )}
+
+      <div>
+        <p class="text-legenda text-text-muted mb-1" id="previa-rotulo">{painel.rotuloPrevia}</p>
+        <p
+          class="whitespace-pre-line break-words rounded-card rounded-bl-[4px] bg-soft px-4 py-3 text-pequeno shadow-[var(--especular)]"
+          aria-labelledby="previa-rotulo"
+          data-zap-previa
+        >{abertura}</p>
+      </div>
+    </div>
+
+    <div class="px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-2">
+      <!-- Verde do WhatsApp só aqui, no envio (regra da skill). -->
+      <a class="botao botao-zap w-full" href={linkWhatsApp(numero, abertura)} target="_blank" rel="noopener" data-zap-enviar>
+        {painel.textoEnviar}<span class="sr-only"> (abre em nova aba)</span>
+      </a>
+      <a
+        class="inline-flex justify-center items-center min-h-11 text-pequeno underline underline-offset-4 text-text-muted"
+        href={linkWhatsApp(numero, abertura)}
+        target="_blank"
+        rel="noopener"
+        data-zap-direto
+      >{painel.textoDireto}</a>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-card);
+    box-shadow: var(--especular), var(--sombra-contato);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.3s var(--ease-volta), background-color 0.2s ease;
+  }
+  .chip:active { transform: scale(0.96); transition-duration: 0.08s; }
+  .chip:has(input:checked) {
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+  .chip:has(input:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* Verde do WhatsApp com texto escuro: branco sobre #1FA855 não passa no AA. */
+  .botao-zap { background: var(--color-whatsapp); color: #06230F; box-shadow: var(--especular-vidro), var(--sombra-1); }
+  dialog[open] { animation: subir 0.35s var(--ease-brand); }
+  @keyframes subir { from { transform: translateY(24px); opacity: 0; } }
+  /* Portão de acessibilidade (data-reducao="on" vem de SITE.movimento.respeitarReducao) */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-reducao="on"]) dialog[open] { animation: none; }
+    :global(html[data-reducao="on"]) .chip { transition: none; }
+    :global(html[data-reducao="on"]) .chip:active { transform: none; }
+  }
+  /* Com o movimento.ts, a entrada do painel é a mola do GSAP */
+  :global(html.js-mov) dialog[open] { animation: none; }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", montarPainel);
+
+  function montarPainel() {
+  const dialogo = document.getElementById("painel-zap") as HTMLDialogElement | null;
+  const form = dialogo?.querySelector<HTMLFormElement>("[data-zap-form]");
+
+  if (dialogo && form && typeof dialogo.showModal === "function") {
+    const previa = form.querySelector<HTMLElement>("[data-zap-previa]")!;
+    const enviar = form.querySelector<HTMLAnchorElement>("[data-zap-enviar]")!;
+    const nome = form.querySelector<HTMLInputElement>("[data-zap-nome]");
+    const abertura = form.dataset.abertura ?? "";
+    const numero = (form.dataset.numero ?? "").replace(/\D/g, "");
+    const link = (t: string) => `https://wa.me/${numero}?text=${encodeURIComponent(t)}`;
+
+    // Monta a mensagem em primeira pessoa: abertura, respostas marcadas e nome.
+    const montar = () => {
+      const det: string[] = [];
+      form.querySelectorAll<HTMLFieldSetElement>("[data-pergunta]").forEach((fs) => {
+        const marcado = fs.querySelector<HTMLInputElement>("input:checked");
+        if (marcado) det.push(`${fs.dataset.msg}: ${marcado.value}`);
+      });
+      let linhas = [abertura];
+      if (det.length) linhas = linhas.concat([""], det);
+      const n = nome?.value.trim();
+      if (n) linhas = linhas.concat(["", `Meu nome é ${n}.`]);
+      return linhas.join("\n");
+    };
+    const atualizar = () => {
+      const t = montar();
+      previa.textContent = t;
+      enviar.href = link(t);
+    };
+    form.addEventListener("input", atualizar);
+    form.addEventListener("change", atualizar);
+
+    // "×" fecha. Não é botão de envio, para o Enter não fechar o painel sem enviar.
+    form.querySelector("[data-zap-fechar]")?.addEventListener("click", () => dialogo.close());
+    // Enter no campo do nome envia pelo WhatsApp.
+    nome?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        enviar.click();
+      }
+    });
+    form.addEventListener("submit", (e) => e.preventDefault());
+
+    // Chips desmarcáveis ("tudo é opcional"): se o chip já estava marcado antes do toque, desmarca.
+    let estavaMarcado: HTMLInputElement | null = null;
+    const lembrar = (r: HTMLInputElement | null | undefined) => {
+      estavaMarcado = r && r.checked ? r : null;
+    };
+    form.addEventListener("pointerdown", (e) => {
+      const alvo = e.target as HTMLElement;
+      lembrar(alvo.closest(".chip")?.querySelector<HTMLInputElement>('input[type="radio"]'));
+    });
+    form.addEventListener("keydown", (e) => {
+      const alvo = e.target as HTMLElement;
+      if (e.key === " " && alvo.matches('input[type="radio"]')) lembrar(alvo as HTMLInputElement);
+    });
+    form.addEventListener("click", (e) => {
+      const r = e.target;
+      if (r instanceof HTMLInputElement && r.type === "radio") {
+        if (r === estavaMarcado) {
+          r.checked = false;
+          atualizar();
+        }
+        estavaMarcado = null;
+      }
+    });
+
+    // Depois de abrir o WhatsApp (nova aba), fecha o painel sem bloquear o link.
+    form.querySelectorAll("[data-zap-enviar], [data-zap-direto]").forEach((a) =>
+      a.addEventListener("click", () => setTimeout(() => dialogo.close(), 0))
+    );
+
+    document.querySelectorAll("[data-zap-abrir]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        dialogo.showModal();
+      })
+    );
+    // Toque fora do painel (no fundo escuro) fecha.
+    dialogo.addEventListener("click", (e) => {
+      if (e.target === dialogo) dialogo.close();
+    });
+    atualizar();
+  }
+  }
+</script>

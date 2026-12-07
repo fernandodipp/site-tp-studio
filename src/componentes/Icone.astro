@@ -1,0 +1,25 @@
+---
+// Ícone SVG inline (sem arquivo extra, sem biblioteca). Decorativo: o texto ao lado já diz o que é.
+// Os desenhos ficam em src/lib/icones.ts.
+import { ICONES, type IconeNome } from "../lib/icones";
+
+interface Props {
+  nome: IconeNome;
+  tamanho?: number;
+  class?: string;
+}
+const { nome, tamanho = 24, class: classe = "" } = Astro.props;
+---
+<svg
+  class={classe}
+  width={tamanho}
+  height={tamanho}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+><path d={ICONES[nome]} /></svg>

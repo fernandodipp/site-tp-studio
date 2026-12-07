@@ -1,0 +1,37 @@
+---
+// Sequência sem setas: os cartões ficam levemente sobrepostos, em ordem, como um baralho aberto.
+// Cada cartão cobre a borda do anterior (o próximo fica por cima), então o olho lê 01 → 02 → 03 → 04.
+// Desktop: uma fileira que desce um pouco a cada passo. Celular: coluna com deslocamento alternado.
+// Giro e deslocamento usam as propriedades "rotate" e "translate", separadas do "transform"
+// que o movimento.ts usa na entrada (data-onda) e na inclinação (data-inclina): uma não apaga a outra.
+// No hover, o cartão vem para a frente. DOM em <ol>: a ordem também vale para o leitor de tela.
+import type { ItemTrilha, Secao } from "../conteudo/site";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Secao<ItemTrilha> }
+const { secao } = Astro.props;
+const GIROS = [-2, 1.5, -1, 2, -1.5, 1];
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      <ol class="fluxo profundo mt-10 md:mt-14" style={`--total:${secao.itens.length}`}>
+        {secao.itens.map((item, i) => (
+          <li
+            data-inclina
+            data-onda
+            class="fluxo-cartao ceramica elevavel rounded-card p-6 flex flex-col gap-3 touch-pan-y"
+            style={`--i:${i};--giro:${GIROS[i % GIROS.length]}deg`}
+          >
+            <span class="camada-z ladrilho bg-accent-soft text-primary size-14 rounded-tile grid place-items-center font-display font-bold text-[1.375rem] tracking-[-0.02em]" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <h3>{item.titulo}</h3>
+            <p class="text-text-muted text-corpo">{item.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}

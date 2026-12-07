@@ -1,0 +1,17 @@
+---
+// Página não encontrada. Sempre com noindex. Sem painel nem menu: o mínimo para voltar ao site.
+import Base from "../layouts/Base.astro";
+import { SITE, url } from "../conteudo/site";
+import Rodape from "../secoes/Rodape.astro";
+---
+<Base titulo={`Página não encontrada | ${SITE.prestador.nome}`} descricao="Página não encontrada." noindex>
+  <main id="conteudo" class="ambiente px-6 pt-24 pb-20 min-h-[70svh] grid place-items-center">
+    <div class="max-w-lg text-center flex flex-col items-center gap-4">
+      <p class="font-display font-bold text-[4rem] leading-none text-accent">404</p>
+      <h1 class="text-[2rem]">Página não encontrada</h1>
+      <p class="text-text-muted">O endereço pode ter mudado ou foi digitado com algum erro.</p>
+      <a href={url()} class="botao botao-principal mt-2">Voltar ao início</a>
+    </div>
+  </main>
+  <Rodape prestador={SITE.prestador} abertura={SITE.whatsapp.abertura} textos={SITE.rodape} />
+</Base>

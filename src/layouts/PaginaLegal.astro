@@ -1,0 +1,40 @@
+---
+// Página de texto legal (privacidade, termos). O texto vem de src/conteudo/legal/*.html,
+// o mesmo que já estava publicado. Trechos <mark class="todo"> são PENDENTES da revisão jurídica no Projeto.
+// Página sem hero: o menu vem antes do <main> e fica sticky desde o topo.
+import Base from "./Base.astro";
+import { SITE, linksDoMenu, url } from "../conteudo/site";
+import Cabecalho from "../secoes/Cabecalho.astro";
+import Rodape from "../secoes/Rodape.astro";
+import PainelWhatsApp from "../componentes/PainelWhatsApp.astro";
+import { transicaoPagina } from "../lib/transicao";
+
+interface Props {
+  titulo: string;
+  vigencia: string;
+  html: string;
+}
+const { titulo, vigencia, html } = Astro.props;
+const { prestador, whatsapp } = SITE;
+const corpo = html.replaceAll("{{privacidade}}", url("privacidade/"));
+---
+<Base titulo={`${titulo} | ${prestador.nome}`} descricao={`${titulo} do site da ${prestador.nome}.`}>
+  <Cabecalho
+    nome={prestador.nome}
+    links={linksDoMenu(SITE)}
+    numero={prestador.whatsapp}
+    abertura={whatsapp.abertura}
+    textoBotao={SITE.cabecalho.botao}
+  />
+  <main id="conteudo" class="ambiente px-6 pt-10 pb-20 md:pt-14" transition:animate={transicaoPagina}>
+    <article class="texto-legal mx-auto max-w-2xl flex flex-col gap-5">
+      <p class="selo-secao">Transparência</p>
+      <h1 class="text-titulo-1">{titulo}</h1>
+      <p class="text-text-muted text-corpo">{vigencia}</p>
+      <Fragment set:html={corpo} />
+      <a href={url()} class="underline underline-offset-4 min-h-11 inline-flex items-center self-start">Voltar ao início</a>
+    </article>
+  </main>
+  <Rodape prestador={prestador} abertura={whatsapp.abertura} textos={SITE.rodape} />
+  <PainelWhatsApp numero={prestador.whatsapp} whatsapp={whatsapp} />
+</Base>

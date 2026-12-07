@@ -1,0 +1,17 @@
+---
+// Título e texto de abertura de uma seção, já marcados para a revelação ao rolar (data-revela-item).
+interface Props {
+  titulo: string;
+  intro?: string;
+  idTitulo: string; // usado no aria-labelledby da <section>
+  centralizado?: boolean;
+  escuro?: boolean;
+}
+const { titulo, intro, idTitulo, centralizado = false, escuro = false } = Astro.props;
+---
+<div class:list={["flex flex-col gap-3", centralizado && "items-center text-center"]}>
+  <h2 id={idTitulo} data-revela-item class:list={["max-w-[24ch]", escuro && "text-text-inverse"]}>{titulo}</h2>
+  {intro && (
+    <p data-revela-item class:list={["max-w-[56ch]", escuro ? "text-text-inverse-muted" : "text-text-muted"]}>{intro}</p>
+  )}
+</div>

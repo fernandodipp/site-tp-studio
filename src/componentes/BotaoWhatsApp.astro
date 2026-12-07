@@ -1,0 +1,21 @@
+---
+// Botão de WhatsApp. Sem JS é um link wa.me comum (abre a conversa com a frase de abertura).
+// Com JS, o data-zap-abrir faz o clique abrir o painel de perguntas rápidas.
+import { linkWhatsApp } from "../lib/whatsapp";
+
+interface Props {
+  numero: string;
+  abertura: string;
+  texto: string;
+  estilo?: "principal" | "contorno" | "claro" | "escuro";
+  class?: string;
+}
+const { numero, abertura, texto, estilo = "principal", class: classe = "" } = Astro.props;
+---
+<a
+  href={linkWhatsApp(numero, abertura)}
+  target="_blank"
+  rel="noopener"
+  data-zap-abrir
+  class:list={["botao", `botao-${estilo}`, estilo === "contorno" && "vidro", classe]}
+>{texto}</a>

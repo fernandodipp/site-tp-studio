@@ -1,0 +1,62 @@
+---
+// "Engenharia que dá para auditar": cuidados de cada entrega sobre véu de luz (sem traço entre itens),
+// a janela de código em obsidiana (ilustração) e as tecnologias num cartão de cerâmica.
+// A janela inclina plana com a luz seguindo o cursor (data-inclina, sem preserve-3d).
+import type { Engenharia } from "../conteudo/site";
+import Icone from "../componentes/Icone.astro";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Engenharia }
+const { secao } = Astro.props;
+const { codigo, stack } = secao;
+---
+<section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+  <div class="mx-auto max-w-5xl grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-start">
+    <div class="flex flex-col gap-8">
+      <div class="flex flex-col gap-3">
+        {secao.selo && <p data-revela-item class="selo-secao">{secao.selo}</p>}
+        <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      </div>
+      <ul class="flex flex-col gap-3">
+        {secao.cuidados.map((c) => (
+          <li class="faq-item flex gap-4 p-4" data-onda>
+            <span class="ladrilho shrink-0 grid place-items-center size-11 rounded-tile bg-accent-soft text-accent">
+              <Icone nome={c.icone} />
+            </span>
+            <p class="text-text-muted text-corpo">
+              <strong class="font-semibold text-text">{c.titulo}</strong>{" "}{c.texto}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="profundo flex flex-col gap-6 lg:sticky lg:top-28">
+      <figure class="m-0" data-revela-item>
+        <div data-inclina class="obsidiana janela-codigo rounded-feature p-5 md:p-6 touch-pan-y">
+          <div class="janela-barra" aria-hidden="true"><i></i><i></i><i></i><span>{codigo.barra}</span></div>
+          <pre class="janela-pre" aria-hidden="true"><code><span class="c">{codigo.comentario}</span>
+<span class="k">{codigo.chamada}</span>
+{codigo.campos.map(([k, v]) => <>{"  "}<span class="p">{k.padEnd(9)}</span><span class="s">'{v}'</span>,{"\n"}</>)}<span class="k">{"})"}</span></code></pre>
+          <div class="janela-status">
+            <span><i aria-hidden="true"></i>{codigo.status[0]}</span>
+            <span>{codigo.status[1]}</span>
+          </div>
+        </div>
+        <figcaption class="mt-2 text-legenda text-text-muted text-right">{codigo.legenda}</figcaption>
+      </figure>
+
+      <aside class="ceramica rounded-card p-6 flex flex-col gap-4" aria-labelledby={`${secao.id}-stack`} data-revela-item>
+        <h3 id={`${secao.id}-stack`}>{stack.titulo}</h3>
+        {stack.grupos.map((g) => (
+          <div class="flex flex-col gap-2">
+            <p class="text-legenda font-semibold uppercase tracking-wide text-text-muted">{g.rotulo}</p>
+            <ul class="etiquetas flex flex-wrap gap-2">
+              {g.itens.map((i) => <li>{i}</li>)}
+            </ul>
+          </div>
+        ))}
+      </aside>
+    </div>
+  </div>
+</section>

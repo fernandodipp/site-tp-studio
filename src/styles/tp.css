@@ -1,0 +1,679 @@
+/* =====================================================================
+   PEÇAS PRÓPRIAS DA TP STUDIO LABS (sobre os materiais da receita).
+   Sem borda nem traço: tudo se separa por luz, sombra e espaço.
+   ===================================================================== */
+@layer components {
+  /* Selo pequeno acima do título de seção */
+  .selo-secao {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /* Etiquetas: pílulas de luz (lavanda), sem contorno */
+  .etiquetas li {
+    font-size: 0.8125rem;
+    line-height: 1;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-accent-soft) 70%, white);
+    box-shadow: var(--especular), var(--sombra-contato);
+  }
+
+  /* Logo em imagem na hero: disco com sombra em camadas e aro de luz */
+  .logo-imagem {
+    box-shadow: var(--especular-escuro), var(--sombra-2);
+  }
+
+  /* ---------- Engenharia: janela de código ---------- */
+  .janela-codigo { color: var(--color-text-inverse); }
+  .janela-barra {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--color-text-inverse-muted);
+  }
+  .janela-barra i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .janela-barra i:first-child { background: color-mix(in srgb, var(--color-luz) 70%, transparent); }
+  .janela-barra span { margin-left: auto; }
+  .janela-pre {
+    margin: 1.1rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.875rem);
+    line-height: 1.75;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--color-text-inverse);
+  }
+  .janela-pre .c { color: var(--color-text-inverse-muted); }
+  .janela-pre .k { color: var(--color-lavanda); }
+  .janela-pre .p { color: var(--color-text-inverse-muted); }
+  .janela-pre .s { color: var(--color-luz); }
+  .janela-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-inverse-muted);
+  }
+  .janela-status i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #45E3A0;
+    box-shadow: 0 0 10px #45E3A0;
+  }
+
+  /* ---------- Projetos ---------- */
+  .contagem {
+    font-size: 0.875rem;
+    font-weight: 600;
+    min-width: 2rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent-strong); /* 5,37:1 sobre accent-soft (accent dava 4,49) */
+    background: var(--color-accent-soft);
+  }
+  .app-icone {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 4px rgb(0 0 0 / 0.18),
+      2px 4px 10px -2px color-mix(in srgb, var(--a2) 55%, transparent);
+    transition: translate var(--dur-mola) var(--mola-viva), scale var(--dur-mola) var(--mola-viva);
+  }
+  .app-icone svg { width: 30px; height: 30px; }
+  .app:hover .app-icone { translate: 0 -3px; scale: 1.06; }
+  /* Nome ainda não divulgado: barra de luz no lugar do texto */
+  .app-nome {
+    width: 7.5rem;
+    height: 0.9rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent-soft) 90%, white), var(--color-soft));
+    box-shadow: inset 0 1px 2px rgb(var(--tinta-elevacao) / 0.12);
+  }
+  .app-selo {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius-pill);
+  }
+  .app-selo--pronto { color: #0B6B47; background: #D7F5E7; }
+  .app-selo--andamento { color: #7A4A00; background: #FFEBC7; }
+
+  /* ---------- Música: celular ---------- */
+  .celular {
+    width: min(280px, 78vw);
+    padding: 12px;
+    border-radius: 40px;
+    color: var(--color-text-inverse);
+  }
+  .celular-entalhe {
+    width: 34%;
+    height: 18px;
+    margin: 0 auto 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .celular-tela {
+    border-radius: 28px;
+    padding: 16px 16px 18px;
+    background:
+      radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--color-accent) 35%, transparent), transparent 60%),
+      rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .celular-topo { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--color-text-inverse-muted); }
+  .ao-vivo { display: inline-flex; align-items: center; gap: 6px; color: #FF8A7A; font-weight: 600; }
+  .ao-vivo i { width: 7px; height: 7px; border-radius: 50%; background: #FF5A3C; box-shadow: 0 0 8px #FF5A3C; }
+  .celular-rotulo { margin-top: 14px; font-size: 0.8125rem; color: var(--color-text-inverse-muted); }
+  .celular-titulo { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; margin-bottom: 10px; }
+  .ordem-culto { display: flex; flex-direction: column; gap: 4px; }
+  .ordem-culto li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    color: var(--color-text-inverse-muted);
+    transition: background-color 400ms var(--ease-expo), color 400ms var(--ease-expo);
+  }
+  .ordem-culto li.feito { color: color-mix(in srgb, var(--color-text-inverse-muted) 60%, transparent); }
+  .ordem-culto li.ativo {
+    color: var(--color-text-inverse);
+    background: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .ordem-culto .tom { font-weight: 700; color: var(--color-lavanda); }
+  .pad {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .pad-rotulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-inverse-muted); }
+  .pad-tom { font-size: 0.875rem; }
+  .pad-tom b { color: var(--color-luz); }
+  .pad-barras { display: flex; align-items: flex-end; gap: 3px; height: 26px; }
+  .pad-barras i {
+    width: 4px;
+    height: 40%;
+    border-radius: 2px;
+    background: linear-gradient(var(--color-lavanda), var(--color-accent));
+    transform-origin: bottom;
+    animation: pad-onda 1.4s var(--ease-expo) infinite alternate;
+  }
+  .pad-barras i:nth-child(2) { animation-delay: -0.2s; height: 70%; }
+  .pad-barras i:nth-child(3) { animation-delay: -0.5s; height: 100%; }
+  .pad-barras i:nth-child(4) { animation-delay: -0.8s; height: 60%; }
+  .pad-barras i:nth-child(5) { animation-delay: -0.3s; height: 85%; }
+  .pad-barras i:nth-child(6) { animation-delay: -1s; height: 50%; }
+  .pad-barras i:nth-child(7) { animation-delay: -0.6s; height: 30%; }
+  [data-musica].parado .pad-barras i { animation-play-state: paused; }
+
+  /* Quadro "No altar" */
+  .trilha-culto { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .trilha-culto li {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .trilha-culto li::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--color-lavanda), var(--color-luz));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .trilha-culto li.feito::after { transform: scaleX(1); }
+  .trilha-culto li.ativo::after { animation: encher var(--etapa, 2600ms) linear forwards; }
+  [data-musica].parado .trilha-culto li.ativo::after { animation-play-state: paused; }
+  .grade-altar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grade-altar div {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .grade-altar dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-inverse-muted); }
+  .grade-altar dd { display: block; margin: 2px 0 0; font-weight: 600; color: var(--color-text-inverse); }
+
+  /* Quadro "No estúdio" */
+  .etapas-estudio { display: flex; flex-direction: column; gap: 8px; }
+  .etapas-estudio li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-accent-soft) 55%, transparent);
+  }
+  .etapas-estudio span {
+    display: inline-block;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+    transition: translate var(--dur-mola) var(--mola-viva);
+  }
+
+  /* Quadro "No palco" */
+  .cifra { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cifra span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    padding: 10px 14px;
+    border-radius: 14px;
+    color: var(--color-accent-strong);
+    background: color-mix(in srgb, var(--color-accent-soft) 70%, white);
+    box-shadow: var(--especular), var(--sombra-contato);
+  }
+
+  /* ---------- História ---------- */
+  .historia-aspas {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 6rem;
+    line-height: 0.6;
+    height: 48px;
+    background: linear-gradient(160deg, var(--color-accent), var(--color-lavanda));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- Novidades: posts ---------- */
+  .post img { aspect-ratio: 3 / 4; object-fit: cover; }
+}
+
+@keyframes pad-onda { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+@keyframes encher { to { transform: scaleX(1); } }
+
+/* Movimento reduzido: nada se desloca sozinho */
+@media (prefers-reduced-motion: reduce) {
+  html[data-reducao="on"] .pad-barras i { animation: none; }
+  html[data-reducao="on"] .trilha-culto li.ativo::after { animation: none; transform: scaleX(1); }
+  html[data-reducao="on"] .app-icone { transition: none; }
+}
+
+/* ---------- Páginas legais ---------- */
+.texto-legal h2 { font-size: 1.375rem; font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem); margin-top: 1rem; }
+.texto-legal p, .texto-legal li { color: var(--color-text-muted); }
+.texto-legal ul { display: flex; flex-direction: column; gap: 0.5rem; padding-left: 1.2rem; list-style: disc; }
+.texto-legal a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 4px; }
+.legal-resumo h2 { margin-top: 0; }
+/* Trecho pendente de revisão jurídica: destacado para não passar despercebido */
+mark.todo { background: #FFEBC7; color: #7A4A00; padding: 0 0.25em; border-radius: 4px; }
+
+/* ---------- Hero da TP (logo em imagem, sem 3D) ----------
+   Fora de @layer e com seletor mais específico para valer sobre o global.css. */
+.heroi .logo-palco:not([data-cena-3d]) { width: auto; aspect-ratio: auto; margin-bottom: 0; }
+.heroi .logo-palco:not([data-cena-3d]) .logo-plano { width: auto; }
+.heroi .titulo-heroi { padding-bottom: 0.12em; }
+
+/* Comparação (temporário): ?paralaxe=0 tira o deslize das manchas; a respiração continua */
+html.sem-paralaxe .ambiente::before,
+html.sem-paralaxe .ambiente:nth-of-type(2n)::before { animation-timeline: auto; }
+html.sem-paralaxe .ambiente::before { animation: respirar 9s ease-in-out infinite alternate; }
+html.sem-paralaxe .ambiente:nth-of-type(2n)::before { animation: respirar 11s ease-in-out -4.5s infinite alternate; }
+
+/* Menu: 6 links + marca + botão pedem um pouco mais de largura que o padrão do kit */
+header.menu .menu-nav { max-width: 70rem; }
+header.menu[data-grudado="true"] .menu-nav { max-width: 66rem; }
+
+/* ---------- Fluxo: cartões sobrepostos em ordem (sem setas) ----------
+   O giro entra pelo "rotate", que o GSAP incorpora ao transform na entrada (data-onda).
+   O degrau e a sobreposição usam margem (layout), que nenhuma animação toca. */
+.fluxo { display: flex; flex-direction: column; padding-inline: 4px; }
+.fluxo-cartao {
+  position: relative;
+  z-index: calc(var(--i) + 1); /* o próximo passo fica por cima do anterior */
+  rotate: var(--giro);
+  margin-top: -14px; /* sobreposição leve */
+  width: min(100% - 18px, 26rem);
+}
+.fluxo-cartao:first-child { margin-top: 0; }
+.fluxo-cartao:nth-child(even) { margin-left: 18px; } /* celular: deslocamento alternado */
+.fluxo-cartao:hover, .fluxo-cartao:focus-within { z-index: 20; } /* o cartão vem para a frente */
+@media (min-width: 768px) {
+  .fluxo { flex-direction: row; align-items: flex-start; }
+  .fluxo-cartao {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    margin-top: calc(var(--i) * 22px); /* desce um degrau a cada passo */
+    margin-left: -28px; /* cada cartão cobre a borda direita do anterior */
+  }
+  .fluxo-cartao:first-child { margin-left: 0; }
+  .fluxo-cartao:nth-child(even) { margin-left: -28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-reducao="on"] .fluxo-cartao { transition: none; }
+}
+
+/* ---------- Menu no celular e tablet: painel de vidro com os links ---------- */
+.menu-painel {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 12px;
+  left: 12px;
+  max-width: 22rem;
+  margin-left: auto;
+  padding: 8px;
+  border-radius: var(--radius-feature);
+  /* vidro quase opaco: texto legível mesmo sobre o rodapé escuro */
+  background-color: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  opacity: 0;
+  translate: 0 -8px;
+  scale: 0.98;
+  transform-origin: top right;
+  transition: opacity 220ms var(--ease-expo), translate var(--dur-mola) var(--mola-suave), scale var(--dur-mola) var(--mola-suave);
+}
+/* O header (.menu) tem pointer-events: none para a faixa em volta da pílula não bloquear a página;
+   o painel precisa religar os cliques, como a .menu-nav faz. */
+.menu-painel { pointer-events: auto; }
+.menu-painel.aberto { opacity: 1; translate: 0 0; scale: 1; }
+.menu-traco { transition: d 300ms var(--ease-expo); }
+[aria-expanded="true"] .menu-traco-1 { d: path("M6 6l12 12"); }
+[aria-expanded="true"] .menu-traco-2 { d: path("M6 18L18 6"); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-reducao="on"] .menu-painel { translate: none; scale: none; transition: opacity 150ms linear; }
+}
+/* O <main> cria um contexto de empilhamento (transição de página): sem isto, o rodapé,
+   que vem depois no DOM, pintaria por cima do painel do menu aberto perto do fim da página. */
+main#conteudo { position: relative; z-index: 2; }
+
+/* =====================================================================
+   REFLETORES DE PALCO NA HERO (moving heads presos na treliça, como num teatro)
+   Cada aparelho: começa apontado para o palco (feixe para baixo), inclina em direção à
+   plateia, encurta em perspectiva até apontar para os olhos (clarão rápido que "cega"),
+   segue subindo (o feixe sai pelo alto) e depois faz o caminho de volta. Também varre de lado.
+   Ritmos diferentes espalham os clarões (às vezes dois coincidem); sempre bem abaixo de 3 por segundo.
+   O clarão é desenhado por cima do aparelho: na luz forte, o corpo some (ofuscamento).
+   Contraste: o feixe é mais forte perto da treliça e some antes do texto; o véu claro atrás
+   da coluna de texto garante o resto (medido nos pixels). O clarão é branco: o texto escuro
+   continua legível nele. Só transform e opacity animam (compositor).
+   ===================================================================== */
+.palco-luzes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, #000 88%, transparent);
+}
+/* A treliça (estrutura de alumínio) no alto da hero */
+.trelica {
+  position: absolute;
+  top: 6px;
+  left: 3%;
+  right: 3%;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0.85;
+  background:
+    linear-gradient(180deg, var(--color-primary) 0 2px, transparent 2px calc(100% - 2px), var(--color-primary) calc(100% - 2px)),
+    repeating-linear-gradient(55deg, transparent 0 9px, color-mix(in srgb, var(--color-primary) 70%, transparent) 9px 10.5px),
+    repeating-linear-gradient(-55deg, transparent 0 9px, color-mix(in srgb, var(--color-primary) 40%, transparent) 9px 10.5px);
+}
+.aparelho {
+  position: absolute;
+  top: 34px;
+  left: var(--x);
+  width: 0;
+  height: 0;
+  transform: rotate(var(--de));
+  animation: aparelho-pan calc(var(--dur) * 0.83) cubic-bezier(0.45, 0, 0.55, 1) var(--atraso) infinite alternate;
+}
+/* Corpo do aparelho pendurado na treliça */
+.cabeca {
+  position: absolute;
+  top: -18px;
+  left: -12px;
+  width: 24px;
+  height: 18px;
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 80%, white), var(--color-primary));
+  box-shadow: var(--sombra-contato);
+}
+.cabeca::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 16px;
+  height: 7px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, white, color-mix(in srgb, var(--cor) 70%, white) 60%, transparent);
+}
+.feixe {
+  --larg: clamp(120px, 14vw, 230px);
+  position: absolute;
+  top: 0;
+  left: calc(var(--larg) / -2);
+  width: var(--larg);
+  height: 92svh;
+  transform-origin: 50% 0;
+  filter: blur(4px);
+  opacity: 0.9;
+  animation: aparelho-tilt var(--dur) cubic-bezier(0.45, 0, 0.55, 1) var(--atraso) infinite;
+}
+.feixe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cor) 85%, transparent) 0%, color-mix(in srgb, var(--cor) 45%, transparent) 30%, color-mix(in srgb, var(--cor) 14%, transparent) 65%, transparent 92%);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+}
+/* O clarão quando a lente aponta para os olhos de quem olha */
+.clarao {
+  position: absolute;
+  top: -45vmin;
+  left: -45vmin;
+  width: 90vmin;
+  height: 90vmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0%, #fff 7%, color-mix(in srgb, var(--cor) 70%, white) 16%, color-mix(in srgb, var(--cor) 42%, transparent) 34%, color-mix(in srgb, var(--cor) 16%, transparent) 62%, transparent);
+  opacity: 0;
+  transform: scale(0.2);
+  animation: aparelho-clarao var(--dur) cubic-bezier(0.45, 0, 0.55, 1) var(--atraso) infinite;
+}
+/* Risco horizontal de lente (o reflexo que aparece quando a luz aponta para a câmera) */
+.clarao::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -10%;
+  right: -10%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cor) 60%, white) 30%, #fff 50%, color-mix(in srgb, var(--cor) 60%, white) 70%, transparent);
+  filter: blur(1px);
+}
+@keyframes aparelho-pan {
+  from { transform: rotate(var(--de)); }
+  to { transform: rotate(var(--ate)); }
+}
+/* scaleY: 1 = apontado para o palco; 0 = apontado para a plateia (encurta em perspectiva);
+   -1 = apontado para o alto (o feixe sai da hero). Ida e volta no mesmo ciclo. */
+@keyframes aparelho-tilt {
+  0%, 34% { transform: scaleY(1); }
+  47% { transform: scaleY(0.12); }
+  50% { transform: scaleY(0); }
+  53% { transform: scaleY(-0.12); }
+  60%, 70% { transform: scaleY(-1); }
+  75% { transform: scaleY(-0.12); }
+  78% { transform: scaleY(0); }
+  81% { transform: scaleY(0.12); }
+  94%, 100% { transform: scaleY(1); }
+}
+@keyframes aparelho-clarao {
+  0%, 45% { opacity: 0; transform: scale(0.2); }
+  50% { opacity: 0.95; transform: scale(1); }
+  56%, 72% { opacity: 0; transform: scale(0.3); }
+  78% { opacity: 0.95; transform: scale(1); }
+  84%, 100% { opacity: 0; transform: scale(0.2); }
+}
+.palco-luzes.parado :is(.aparelho, .feixe, .clarao) { animation-play-state: paused; }
+@media (max-width: 767px) {
+  .aparelho.so-desktop { display: none; }
+  .feixe { --larg: 110px; filter: blur(3px); }
+  .clarao { top: -38vmax; left: -38vmax; width: 76vmax; height: 76vmax; }
+}
+
+/* Selo da hero: pílula clara, para o texto violeta não perder contraste sobre um feixe */
+.selo-heroi {
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  box-shadow: var(--especular), var(--sombra-contato);
+}
+
+/* Botão de pausa das luzes: canto inferior direito da hero, discreto, 44 px de toque */
+.luzes-pausa {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  box-shadow: var(--especular), var(--sombra-1);
+  transition: color 200ms var(--ease-expo), translate var(--dur-mola) var(--mola-suave);
+}
+.luzes-pausa:hover { color: var(--color-accent-strong); translate: 0 -1px; }
+.luzes-pausa .icone-tocar, .luzes-pausa[aria-pressed="true"] .icone-pausa { display: none; }
+.luzes-pausa[aria-pressed="true"] .icone-tocar { display: inline; }
+
+/* Menos movimento: refletores parados, em ângulo aberto; o botão de pausa não é necessário */
+@media (prefers-reduced-motion: reduce) {
+  html[data-reducao="on"] :is(.aparelho, .feixe, .clarao) { animation: none; }
+  html[data-reducao="on"] .clarao { opacity: 0; }
+  html[data-reducao="on"] .luzes-pausa { display: none; }
+}
+
+/* Véu de palco: névoa clara atrás da coluna de texto. Os feixes ficam fortes nas laterais
+   e suavizam sob o texto, que mantém o contraste (medido nos pixels da tela). */
+.heroi:has(.palco-luzes) .heroi-conteudo::before {
+  content: "";
+  position: absolute;
+  inset: -4% -10%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-surface) 92%, transparent) 0%, color-mix(in srgb, var(--color-surface) 88%, transparent) 62%, transparent 100%);
+}
+/* No celular o texto ocupa a largura toda: véu mais leve, para os feixes aparecerem nas bordas */
+@media (max-width: 767px) {
+  .heroi:has(.palco-luzes) .heroi-conteudo::before {
+    inset: -2% -6%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-surface) 80%, transparent) 0%, color-mix(in srgb, var(--color-surface) 70%, transparent) 70%, transparent 100%);
+  }
+}
+
+/* =====================================================================
+   HERO ESCURA (palco): fundo noite da marca, luzes em branco 4000 K e 3000 K.
+   Texto em tons claros. O fim da hero desce em gradiente até o fundo claro
+   do site (sem corte duro), logo abaixo dos botões.
+   ===================================================================== */
+:root {
+  --luz-4000: #FFD1A3; /* branco neutro, 4000 K */
+  --luz-3000: #FFB46B; /* branco quente, 3000 K */
+  --heroi-noite: #0B0D1F;
+  --heroi-noite-2: #15173F;
+}
+.heroi-escuro {
+  color: var(--color-text-inverse);
+  background:
+    radial-gradient(70% 55% at 50% 0%, #1D1F52 0%, transparent 70%),
+    linear-gradient(180deg, var(--heroi-noite) 0%, var(--heroi-noite-2) 100%);
+}
+/* A noite do palco desce por baixo do menu e invade o começo da seção seguinte,
+   clareando aos poucos (curva suave com várias paradas, sem faixa nem corte).
+   Fica atrás das seções seguintes, que pintam por cima. */
+.heroi-escuro::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: clamp(16rem, 32vh, 22rem);
+  pointer-events: none;
+  /* termina em transparente: funde com o grão e as manchas da seção de baixo, sem emenda */
+  background: linear-gradient(180deg,
+    rgb(21 23 63 / 1) 0%,
+    rgb(21 23 63 / 0.8) 12%,
+    rgb(21 23 63 / 0.56) 26%,
+    rgb(21 23 63 / 0.33) 42%,
+    rgb(21 23 63 / 0.15) 60%,
+    rgb(21 23 63 / 0.05) 80%,
+    rgb(21 23 63 / 0) 100%);
+}
+/* Manchas de luz do ambiente em tons de noite (as claras derrubariam o contraste do texto claro) */
+section.heroi.heroi-escuro.ambiente {
+  --m1-cor: rgb(104 71 240 / 0.22);
+  --m2-cor: rgb(255 180 107 / 0.06);
+  --m3-cor: transparent;
+}
+.heroi-escuro .palco-luzes {
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, #000 82%, transparent);
+}
+/* Luz soma no escuro, como no palco de verdade */
+.heroi-escuro :is(.feixe, .clarao) { mix-blend-mode: screen; }
+.heroi-escuro .feixe::before {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cor) 70%, transparent) 0%, color-mix(in srgb, var(--cor) 32%, transparent) 30%, color-mix(in srgb, var(--cor) 10%, transparent) 65%, transparent 92%);
+}
+.heroi-escuro .clarao {
+  background: radial-gradient(closest-side, #fff 0%, #fff 7%, color-mix(in srgb, var(--cor) 85%, white) 15%, color-mix(in srgb, var(--cor) 38%, transparent) 32%, color-mix(in srgb, var(--cor) 12%, transparent) 60%, transparent);
+}
+.heroi-escuro .trelica {
+  background:
+    linear-gradient(180deg, #8E8CB0 0 2px, transparent 2px calc(100% - 2px), #8E8CB0 calc(100% - 2px)),
+    repeating-linear-gradient(55deg, transparent 0 9px, rgb(142 140 176 / 0.7) 9px 10.5px),
+    repeating-linear-gradient(-55deg, transparent 0 9px, rgb(142 140 176 / 0.4) 9px 10.5px);
+}
+.heroi-escuro .cabeca {
+  background: linear-gradient(180deg, #3A3D6B, #1A1C40);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 4px rgb(0 0 0 / 0.5);
+}
+/* Véu escuro atrás do texto: o feixe some sob as letras e o texto claro mantém o contraste */
+.heroi-escuro.heroi:has(.palco-luzes) .heroi-conteudo::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--heroi-noite) 82%, transparent) 0%, color-mix(in srgb, var(--heroi-noite) 72%, transparent) 62%, transparent 100%);
+}
+@media (max-width: 767px) {
+  .heroi-escuro.heroi:has(.palco-luzes) .heroi-conteudo::before {
+    inset: -2% -8%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--heroi-noite) 92%, transparent) 0%, color-mix(in srgb, var(--heroi-noite) 86%, transparent) 72%, transparent 100%);
+  }
+  /* No celular o texto ocupa a largura toda: feixe mais curto, forte só perto da treliça */
+  .heroi-escuro .feixe::before {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--cor) 66%, transparent) 0%, color-mix(in srgb, var(--cor) 22%, transparent) 25%, color-mix(in srgb, var(--cor) 6%, transparent) 50%, transparent 75%);
+  }
+}
+/* Textos claros */
+.heroi-escuro .logo-nome,
+.heroi-escuro .titulo-heroi { color: var(--color-text-inverse); }
+.heroi-escuro [data-heroi="sub"],
+.heroi-escuro [data-heroi="nota"] { color: var(--color-text-inverse-muted); }
+.heroi-escuro .selo-heroi {
+  color: var(--color-lavanda);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+/* Logo escuro sobre fundo escuro: aro de luz para ele não sumir */
+.heroi-escuro .logo-palco .logo-imagem { box-shadow: 0 0 0 1px rgb(185 179 255 / 0.35), 0 10px 40px -8px rgb(104 71 240 / 0.55); }
+/* Botão secundário: vidro escuro */
+/* Vidro escuro: reflexo diagonal mais fraco, para o texto claro manter 4,5:1 no ponto mais claro */
+.heroi-escuro .botao-contorno {
+  --reflexo: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.07) 45%, transparent 60%);
+  background-color: rgb(11 13 31 / 0.45);
+  color: var(--color-text-inverse);
+}
+.heroi-escuro .luzes-pausa {
+  color: var(--color-text-inverse-muted);
+  background: rgb(255 255 255 / 0.08);
+}
+.heroi-escuro .luzes-pausa:hover { color: var(--color-text-inverse); }
+/* Menu pousado na base da hero escura: vidro claro mais denso, para os links escuros manterem 4,5:1 */
+body:has(.heroi-escuro) header.menu .menu-nav { background-color: rgb(247 246 252 / 0.84); }

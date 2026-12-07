@@ -7,3 +7,11 @@
 site-tp-studio-para-fernando/
 site-tp-studio-para-fernando.zip
 *:Zone.Identifier
+
+# Astro
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+graphify-out/

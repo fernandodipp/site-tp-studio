@@ -1,0 +1,31 @@
+---
+// Lista curta de diferenciais com ícone. Sem ícone definido, usa o "check".
+// Cada item fica sobre um véu de luz (sem caixa nem traço).
+// Some se a lista vier vazia.
+import type { Secao, Diferencial } from "../conteudo/site";
+import Icone from "../componentes/Icone.astro";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Secao<Diferencial> }
+const { secao } = Astro.props;
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      <ul class="mt-8 grid gap-4 md:grid-cols-3">
+        {secao.itens.map((d) => (
+          <li class="faq-item flex gap-4 p-4" data-onda>
+            <span class="ladrilho shrink-0 grid place-items-center size-11 rounded-tile bg-accent-soft text-accent">
+              <Icone nome={d.icone ?? "check"} />
+            </span>
+            <div class="flex flex-col gap-1">
+              <h3>{d.titulo}</h3>
+              {d.texto && <p class="text-text-muted text-corpo">{d.texto}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

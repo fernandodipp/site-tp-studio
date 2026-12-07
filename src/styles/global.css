@@ -1,0 +1,687 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./tp.css";
+
+/* =====================================================================
+   RECEITA BASE PREMIUM (aprovada em 2026-12-01). Ingredientes e vetos no README.
+   Regra de ouro: nenhuma borda ou linha entre partes nem em cartões.
+   A separação é feita por luz, sombra e espaço.
+   ===================================================================== */
+
+/* ---------- Base (em @layer base: utilitárias como text-[36px] podem sobrescrever) ---------- */
+@layer base {
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* tira o "flash" cinza do toque; cada botão tem o seu :active */
+}
+/* Com o Lenis ativo (classe .lenis no <html>), a rolagem suave do CSS sai para não brigar com ele. */
+html.lenis { scroll-behavior: auto; }
+body {
+  background-color: var(--color-surface);
+  background-image: var(--grao-escuro); /* grão: matéria na superfície */
+  background-size: 180px 180px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem; /* reserva */
+  font-size: var(--text-corpo);
+  font-weight: 400;
+  line-height: 1.5;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-size-adjust: from-font; /* reserva com o mesmo tamanho aparente; ignorado onde não há suporte */
+}
+/* Âncoras param abaixo do menu grudado */
+[id] { scroll-margin-top: 84px; }
+
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+/* Tamanho fixo em rem antes do clamp(): reserva para navegador sem clamp() */
+h1 { font-size: 2.25rem; font-size: var(--text-titulo-1); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
+h2 { font-size: 1.75rem; font-size: var(--text-titulo-2); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+h3 { font-size: 1.125rem; font-size: var(--text-titulo-3); font-weight: 600; line-height: 1.25; }
+p, li { text-wrap: pretty; overflow-wrap: break-word; }
+p { hyphens: auto; } /* depende do lang="pt-BR" */
+@media print { p { orphans: 3; widows: 3; } }
+
+/* Campos com 16 px: abaixo disso o iPhone dá zoom ao focar */
+input, textarea, select { font-size: 1rem; }
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+} /* fim do @layer base */
+
+/* Classes de componente ficam em @layer components: assim uma utilitária do Tailwind
+   (ex.: min-h-11, w-full) consegue ajustar um botão sem precisar de !important. */
+@layer components {
+
+/* ==========================================================================
+   MATERIAIS
+   ========================================================================== */
+
+/* Cerâmica fosca: cartões claros. Luz localizada em --luz-x/--luz-y (o movimento.ts move). */
+.ceramica {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-card);
+  background-image:
+    radial-gradient(circle at var(--luz-x) var(--luz-y), rgb(255 255 255 / var(--luz-forca)), transparent 62%),
+    linear-gradient(165deg, var(--color-card) 0%, color-mix(in srgb, var(--color-card) 94%, var(--color-luz)) 100%);
+  box-shadow: var(--especular), var(--sombra-1);
+  border: 0;
+}
+/* Calor: a luz esquenta sobre a cerâmica no hover */
+.ceramica::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--luz-x) var(--luz-y),
+    color-mix(in srgb, var(--color-luz) 55%, transparent),
+    color-mix(in srgb, var(--color-luz) 14%, transparent) 36%,
+    transparent 66%);
+  opacity: 0;
+  transition: opacity var(--dur-luz) var(--ease-expo);
+}
+.ceramica.aceso::before { opacity: 0.75; }
+
+/* Vidro (menu, botões, painel). Sem backdrop-filter, fica a base quase opaca. */
+.vidro {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    radial-gradient(circle at var(--luz-x) var(--luz-y), rgb(255 255 255 / calc(var(--luz-forca) * 0.45)), transparent 60%),
+    var(--reflexo);
+  box-shadow: var(--especular-vidro), var(--sombra-1);
+  border: 0;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro {
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+    backdrop-filter: blur(18px) saturate(190%);
+  }
+}
+/* Aro translúcido em gradiente: 1 px de luz desenhado por máscara (não é borda) */
+.vidro::before,
+.obsidiana::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--aro-vidro);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.obsidiana::before { background: var(--aro-escuro); }
+
+/* Painel de vidro claro com conteúdo (painel do WhatsApp) */
+.vidro-painel {
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: var(--especular-vidro), var(--sombra-2);
+}
+
+/* Obsidiana: bloco escuro polido (CTA final). Derivada de --color-primary. */
+.obsidiana {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: var(--color-primary);
+  background-image:
+    radial-gradient(circle at var(--luz-x) var(--luz-y), color-mix(in srgb, var(--tom-luz) calc(var(--luz-forca) * 22%), transparent), transparent 55%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0.015) 50%, transparent 58%),
+    var(--grao-claro),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 84%, white) 0%, var(--color-primary) 48%, color-mix(in srgb, var(--color-primary) 72%, black) 100%);
+  background-size: auto, auto, 180px 180px, auto;
+  box-shadow: var(--especular-escuro), var(--sombra-obsidiana);
+  transition: --tom-luz 700ms var(--ease-expo), --luz-forca var(--dur-luz) var(--ease-expo);
+}
+/* Frio: um reflexo corre de tempos em tempos (movimento contínuo: sai com a redução) */
+.obsidiana::after {
+  content: "";
+  position: absolute;
+  inset: -10% -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(214, 232, 255, 0.11) 47%, rgba(255, 255, 255, 0.2) 50%, rgba(214, 232, 255, 0.08) 53%, transparent 62%);
+  transform: translateX(-70%);
+  animation: correr-reflexo 8s var(--ease-expo) 1.5s infinite;
+}
+
+/* Elevável: a sombra maior mora em ::after e só a opacidade anima (não se anima box-shadow) */
+.elevavel {
+  transition:
+    transform var(--dur-mola) var(--mola-suave),
+    --luz-forca var(--dur-luz) var(--ease-expo);
+}
+.elevavel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--sombra-3);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--dur-luz) var(--ease-expo);
+}
+
+/* Ladrilho: peças pequenas dentro dos cartões (número, ícone) */
+.ladrilho { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--sombra-contato); }
+
+/* ==========================================================================
+   BOTÕES: mola. Pressionar desce em direção à superfície e a sombra some.
+   Só transform, cor e a luz entram na transição (nunca "all").
+   ========================================================================== */
+.botao {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation; /* sem espera de 300 ms do duplo toque */
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--dur-mola) var(--mola-viva),
+    --luz-forca var(--dur-luz) var(--ease-expo),
+    background-color var(--dur-luz) var(--ease-expo);
+}
+.botao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--sombra-3);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--dur-luz) var(--ease-expo);
+}
+.botao:active {
+  transform: translateY(1px) scale(0.97);
+  transition-duration: var(--dur-toque);
+  transition-timing-function: var(--ease-expo);
+}
+.botao:active::after { opacity: 0; transition-duration: var(--dur-toque); }
+
+.botao-principal {
+  /* Fundo sólido: com o reflexo (6%) por cima, o texto continua acima de 4,5:1 */
+  background-color: var(--color-accent);
+  background-image:
+    radial-gradient(circle at var(--luz-x) var(--luz-y), rgb(255 255 255 / calc(var(--luz-forca) * 0.06)), transparent 55%),
+    linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.06) 44%, rgba(255, 255, 255, 0.02) 52%, transparent 60%);
+  color: var(--color-on-accent);
+  box-shadow: var(--especular-vidro), var(--sombra-1), 0 10px 30px -12px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.botao-principal::after { box-shadow: var(--sombra-3), 0 18px 44px -14px color-mix(in srgb, var(--color-accent) 60%, transparent); }
+/* Era contorno de 2 px; agora é vidro claro com aro de luz, sem traço duro */
+.botao-contorno { background-color: rgba(255, 255, 255, 0.55); color: var(--color-primary); }
+.botao-claro { background-color: var(--color-card); color: var(--color-primary); box-shadow: var(--especular), var(--sombra-1); }
+/* Pílula escura (botão Contato do menu): obsidiana pequena */
+.botao-escuro {
+  background-color: var(--color-primary);
+  background-image: linear-gradient(170deg, color-mix(in srgb, var(--color-primary) 86%, white), var(--color-primary) 60%);
+  color: var(--color-text-inverse);
+  box-shadow: var(--especular-escuro), var(--sombra-contato), 2px 4px 10px -4px rgb(var(--tinta-contato) / 0.5);
+}
+
+/* Hover só onde existe mouse: no celular o hover "gruda" depois do toque */
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover { transform: translateY(-4px); --luz-forca: 1; }
+  .botao:hover::after { opacity: 1; }
+  .botao-principal:hover { background-color: var(--color-accent-strong); }
+  .elevavel:hover { transform: translateY(-4px); --luz-forca: 1; }
+  .elevavel:hover::after { opacity: 1; }
+  .ceramica:hover::before { opacity: 1; }
+  .obsidiana:hover { --tom-luz: var(--tom-luz-frio); --luz-forca: 1; }
+  .obsidiana:hover::after { animation-duration: 3.2s; }
+}
+} /* fim do @layer components */
+
+/* ==========================================================================
+   VIDRO LÍQUIDO: a lente SVG (#lente-liquida, em Base.astro) distorce o que está atrás.
+   Só o Chromium aplica url() no backdrop-filter; Safari e Firefox ficam com o vidro fosco.
+   ========================================================================== */
+@supports (not (-moz-appearance: none)) and (not (-webkit-touch-callout: none)) {
+  .vidro-liquido {
+    -webkit-backdrop-filter: blur(3px) url(#lente-liquida) blur(12px) saturate(200%) brightness(1.04);
+    backdrop-filter: blur(3px) url(#lente-liquida) blur(12px) saturate(200%) brightness(1.04);
+  }
+}
+/* O painel do WhatsApp é um <dialog>: continua fixo na tela mesmo sendo .vidro */
+dialog.vidro { position: fixed; }
+
+/* ==========================================================================
+   AMBIENTE: fundo contínuo, sem divisória entre seções.
+   Cada .ambiente projeta manchas de luz radiais que vazam para cima e para baixo
+   (inset negativo) e somem nas bordas por máscara. As manchas vizinhas se sobrepõem,
+   então a cor muda sem linha. Os mapas se alternam sozinhos (nth-of-type).
+   ========================================================================== */
+main { overflow-x: clip; }
+.ambiente { position: relative; isolation: isolate; view-timeline-name: --secao; }
+.ambiente::before {
+  content: "";
+  position: absolute;
+  inset: -16rem -12vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(var(--m1, 40rem 30rem at 10% 40%), var(--m1-cor, var(--mancha-1)), transparent 70%),
+    radial-gradient(var(--m2, 36rem 28rem at 92% 60%), var(--m2-cor, var(--mancha-2)), transparent 70%),
+    radial-gradient(var(--m3, 30rem 22rem at 50% 100%), var(--m3-cor, transparent), transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 26%, #000 74%, transparent);
+  animation: respirar 9s ease-in-out infinite alternate;
+}
+/* Mapas de luz em rodízio. Para fixar um mapa numa seção, use a classe .ambiente-N nela. */
+.ambiente:nth-of-type(5n + 1), .ambiente-1 {
+  --m1: 46rem 36rem at 88% 30%; --m1-cor: var(--mancha-1);
+  --m2: 38rem 30rem at 4% 70%; --m2-cor: var(--mancha-2);
+  --m3: 30rem 24rem at 60% 95%; --m3-cor: var(--mancha-3);
+}
+.ambiente:nth-of-type(5n + 2), .ambiente-2 {
+  --m1: 42rem 32rem at 100% 35%; --m1-cor: var(--mancha-4);
+  --m2: 34rem 26rem at 0% 80%; --m2-cor: var(--mancha-2);
+  --m3: 0 0 at 50% 50%; --m3-cor: transparent;
+}
+.ambiente:nth-of-type(5n + 3), .ambiente-3 {
+  --m1: 50rem 30rem at 30% 70%; --m1-cor: var(--mancha-3);
+  --m2: 34rem 26rem at 90% 30%; --m2-cor: var(--mancha-1);
+  --m3: 0 0 at 50% 50%; --m3-cor: transparent;
+}
+.ambiente:nth-of-type(5n + 4), .ambiente-4 {
+  --m1: 60rem 40rem at 30% 50%; --m1-cor: var(--mancha-2);
+  --m2: 44rem 34rem at 95% 45%; --m2-cor: var(--mancha-4);
+  --m3: 34rem 24rem at 70% 100%; --m3-cor: var(--mancha-1);
+}
+.ambiente:nth-of-type(5n + 5), .ambiente-5 {
+  --m1: 38rem 30rem at 6% 30%; --m1-cor: var(--mancha-4);
+  --m2: 34rem 26rem at 96% 75%; --m2-cor: var(--mancha-2);
+  --m3: 36rem 22rem at 80% 70%; --m3-cor: var(--mancha-3);
+}
+.ambiente:nth-of-type(2n)::before { animation-delay: -4.5s; animation-duration: 11s; }
+/* Parallax das manchas pela rolagem, no compositor (sem JS) */
+@supports (animation-timeline: view()) {
+  .ambiente::before {
+    animation: respirar 9s ease-in-out infinite alternate, ambiente-paralaxe linear both;
+    animation-timeline: auto, --secao;
+  }
+  .ambiente:nth-of-type(2n)::before {
+    animation: respirar 11s ease-in-out -4.5s infinite alternate, ambiente-paralaxe linear both;
+    animation-timeline: auto, --secao;
+  }
+}
+@keyframes respirar {
+  from { scale: 1; opacity: 0.8; }
+  to { scale: 1.09; opacity: 1; }
+}
+@keyframes ambiente-paralaxe {
+  from { translate: 0 8rem; }
+  to { translate: 0 -8rem; }
+}
+@keyframes correr-reflexo {
+  0% { transform: translateX(-70%); }
+  38%, 100% { transform: translateX(70%); }
+}
+
+/* Rodapé: a superfície escurece em gradiente até a obsidiana, sem linha de corte.
+   O texto só começa onde o fundo já é sólido (pt-40 > 8rem do gradiente). */
+.rodape-obsidiana {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  background-image:
+    radial-gradient(40rem 22rem at 12% 100%, color-mix(in srgb, var(--color-luz) 14%, transparent), transparent 70%),
+    radial-gradient(36rem 24rem at 92% 70%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%),
+    var(--grao-claro),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--color-primary) 0%, transparent) 0,
+      color-mix(in srgb, var(--color-primary) 28%, transparent) 2.5rem,
+      color-mix(in srgb, var(--color-primary) 86%, transparent) 5.5rem,
+      var(--color-primary) 8rem,
+      color-mix(in srgb, var(--color-primary) 80%, black) 100%);
+  background-size: auto, auto, 180px 180px, auto;
+}
+
+/* ==========================================================================
+   PROFUNDIDADE: .profundo dá perspectiva; [data-inclina] é o cartão que o movimento.ts inclina.
+   .camada-z: camada interna (número, rótulo) que "salta" com translate/scale quando o cartão inclina.
+   O cartão NÃO usa preserve-3d: com ele o Chrome reordena camadas e o número some.
+   ========================================================================== */
+.profundo { perspective: var(--perspectiva); perspective-origin: 50% 40%; }
+[data-inclina] { transform-style: flat; }
+
+/* ==========================================================================
+   HERO EM TELA CHEIA, CENTRALIZADA
+   ========================================================================== */
+.heroi {
+  min-height: calc(100svh - 76px); /* 76 px = altura do menu pousado na base da hero */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.titulo-heroi {
+  font-size: 2.25rem;
+  font-size: var(--text-heroi);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+/* Máscaras do SplitText: espaço para acentos e descendentes (ç, p) não serem cortados */
+.palavra-mask { padding: 0.06em 0.04em 0.14em; margin: -0.06em -0.04em -0.14em; }
+
+/* Palco do logo: só do tamanho do logo, ACIMA do título (3D nunca atrás de texto).
+   O SVG plano é a reserva: aparece sem JS, sem WebGL ou se o 3D falhar. */
+.logo-palco {
+  position: relative;
+  width: clamp(150px, 20vw, 260px);
+  aspect-ratio: 1 / 0.86;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+  /* O canvas passa 14% da altura para baixo (sombra de contato): esta margem impede
+     que a sombra 3D fique atrás do nome ou do título logo abaixo. */
+  margin-bottom: clamp(18px, 2.5vw, 32px);
+}
+.logo-palco[data-cena-3d] { cursor: pointer; }
+.logo-palco .logo-plano { width: 62%; height: auto; transition: opacity 0.6s var(--ease-expo); }
+.logo-palco .logo-plano svg { width: 100%; height: auto; }
+.logo-palco canvas {
+  position: absolute;
+  inset: -14% -34%; /* margem lateral: as peças se afastam no clique sem serem cortadas */
+  width: 168% !important;
+  height: 128% !important;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-expo);
+  pointer-events: none;
+}
+.logo-palco.com-3d .logo-plano { opacity: 0; }
+.logo-palco.pronto canvas { opacity: 1; }
+.logo-nome { font-size: 1.375rem; font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem); letter-spacing: -0.03em; line-height: 1; }
+
+/* ==========================================================================
+   MENU: pousado na base da hero, gruda no topo (data-grudado, posto pelo movimento.ts).
+   Em páginas sem hero, ele já nasce no topo e gruda desde o início.
+   ========================================================================== */
+.menu { pointer-events: none; }
+.menu-nav {
+  pointer-events: auto;
+  max-width: 64rem;
+  padding-block: 8px;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition:
+    max-width var(--dur-mola) var(--mola-viva),
+    padding-block var(--dur-mola) var(--mola-viva),
+    background-color var(--dur-luz) var(--ease-expo);
+}
+.menu-nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow: var(--sombra-2);
+  opacity: 0;
+  transition: opacity var(--dur-luz) var(--ease-expo);
+}
+.menu[data-grudado="true"] .menu-nav {
+  max-width: 56rem;
+  padding-block: 5px;
+  background-color: var(--color-glass);
+}
+.menu[data-grudado="true"] .menu-nav::after { opacity: 1; }
+
+/* ==========================================================================
+   TRILHA EM FORMA LIVRE (setas desenhadas à mão)
+   Celular: coluna única com deslocamento alternado. Desktop: zigue-zague
+   (posições em --ml/--mt/--w, calculadas no Trilha.astro). O giro usa a propriedade
+   "rotate", separada do "transform" da inclinação 3D: as duas se somam sem brigar.
+   ========================================================================== */
+.trilha { position: relative; display: flex; flex-direction: column; gap: 64px; }
+.passo { width: 88%; rotate: var(--giro, 0deg); }
+.passo:nth-child(odd) { align-self: flex-start; }
+.passo:nth-child(even) { align-self: flex-end; }
+@media (min-width: 768px) {
+  .trilha { gap: 0; }
+  .passo,
+  .passo:nth-child(even) { align-self: flex-start; width: var(--w); margin-left: var(--ml); margin-top: var(--mt); }
+}
+.trilha-setas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.trilha-setas path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-opacity: 0.62;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trilha-setas .rabisco { stroke-opacity: 0.5; stroke-width: 1.5; }
+
+/* ==========================================================================
+   LINHA DE LUZ ("Como funciona"): se desenha com a rolagem e acende cada etapa.
+   --n = número de etapas (posto no ComoFunciona.astro).
+   ========================================================================== */
+.etapas { display: grid; gap: 20px; }
+@media (min-width: 768px) { .etapas { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } }
+.linha-luz {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  left: -14px;
+  top: 1.4rem;
+  bottom: 2rem;
+  width: 2px;
+}
+.linha-luz-fio {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--color-luz), var(--color-accent) 60%, var(--color-luz));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-luz) 90%, transparent), 0 0 26px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  transform-origin: 50% 0;
+  transform: scaleY(1); /* sem JS: a linha aparece inteira */
+}
+.no-luz {
+  position: absolute;
+  z-index: 3;
+  left: -20px;
+  top: 1.4rem;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, color-mix(in srgb, var(--color-luz) 70%, white) 45%, var(--color-luz));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-luz) 25%, transparent), 0 0 18px color-mix(in srgb, var(--color-luz) 90%, transparent);
+  transition: transform var(--dur-mola) var(--mola-viva), opacity var(--dur-luz) var(--ease-expo);
+}
+/* Com JS de movimento, a linha começa apagada e o movimento.ts acende */
+html.js-mov [data-linha-luz] .linha-luz-fio { transform: scaleY(0); }
+html.js-mov [data-linha-luz] .no-luz { transform: scale(0.4); opacity: 0.35; }
+html.js-mov [data-linha-luz] .aceso > .no-luz { transform: scale(1); opacity: 1; }
+@media (min-width: 768px) {
+  .linha-luz { left: calc(50% / var(--n, 3)); right: calc(50% / var(--n, 3)); top: -18px; bottom: auto; width: auto; height: 2px; }
+  .linha-luz-fio {
+    background: linear-gradient(90deg, var(--color-luz), var(--color-accent) 60%, var(--color-luz));
+    transform-origin: 0 50%;
+    transform: scaleX(1);
+  }
+  html.js-mov [data-linha-luz] .linha-luz-fio { transform: scaleX(0); }
+  .no-luz { left: 50%; top: -18px; margin-left: -7px; }
+}
+
+/* ==========================================================================
+   FAQ ELEGANTE: título fixo à esquerda (desktop), linhas sobre véu de luz,
+   numeração, sinal "+" que vira "−" com mola. A altura anima no movimento.ts.
+   ========================================================================== */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+.faq-titulo { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; }
+@media (min-width: 1024px) { .faq-titulo { font-size: 3rem; letter-spacing: -0.03em; } }
+.faq-item {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 72%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+/* Luz de fundo na pergunta aberta (só a opacidade anima) */
+.faq-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-luz) 40%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--color-accent-soft) 60%, transparent), transparent 65%);
+  box-shadow: 4px 14px 34px -18px rgb(var(--tinta-ambiente) / 0.32);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-expo);
+}
+.faq-item[open]:not([data-fechando])::before { opacity: 1; }
+.faq-pergunta {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 18px 22px;
+  cursor: pointer;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  transition: opacity 0.5s var(--ease-expo), color 0.3s ease;
+}
+@media (min-width: 1024px) { .faq-pergunta { font-size: 1.3125rem; padding: 22px 26px; } }
+.faq-num { font-size: 0.8125rem; font-weight: 600; color: var(--color-accent); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+/* As outras atenuam quando uma está aberta */
+/* Atenua pela cor, não pela opacidade: o texto suave mantém 8:1 e o número continua legível (opacidade 0,6 dava 2,6:1) */
+.faq-lista:has(.faq-item[open]:not([data-fechando])) .faq-item:not([open]) .faq-pergunta { color: var(--color-text-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .faq-lista .faq-item .faq-pergunta:hover { opacity: 1; color: var(--color-accent-strong); }
+}
+.faq-resposta p {
+  padding: 0 22px 24px calc(22px + 1.75rem + 16px);
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  max-width: 60ch;
+}
+@media (min-width: 1024px) { .faq-resposta p { padding: 0 26px 26px calc(26px + 1.75rem + 16px); } }
+@media (max-width: 400px) { .faq-resposta p { padding-left: 22px; } }
+/* Sinal fino: "+" que gira meia volta e vira "−" com mola */
+.faq-sinal { position: relative; width: 18px; height: 18px; color: var(--color-accent); transition: transform var(--dur-mola) var(--mola-viva); }
+.faq-sinal i {
+  position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -0.75px;
+  border-radius: 2px; background: currentColor;
+  transition: transform var(--dur-mola) var(--mola-viva);
+}
+.faq-sinal i:last-child { transform: rotate(90deg); }
+.faq-item[open]:not([data-fechando]) .faq-sinal { transform: rotate(180deg); }
+.faq-item[open]:not([data-fechando]) .faq-sinal i:last-child { transform: rotate(0deg); }
+
+/* ==========================================================================
+   ENTRADA, CTA FIXO, TRANSIÇÃO DE PÁGINA
+   ========================================================================== */
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+/* "both" deixa o estado final visível; sem JS a animação roda e termina no lugar. */
+.entra { animation: entrar 0.7s var(--ease-brand) both; }
+.entra-1 { animation-delay: 0.1s; }
+.entra-2 { animation-delay: 0.22s; }
+
+.cta-fixo { transition: transform 0.35s var(--ease-brand), opacity 0.35s var(--ease-brand); }
+.cta-fixo[data-oculto="true"] { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+/* Transição entre páginas (ClientRouter do Astro; configuração em src/lib/transicao.ts) */
+@keyframes pagina-sai {
+  to { opacity: 0; transform: scale(0.965) translateY(-24px); filter: blur(6px); }
+}
+@keyframes pagina-entra {
+  from { opacity: 0; transform: translateY(48px) scale(1.01); filter: blur(4px); }
+}
+
+/* ==========================================================================
+   ESTADO INICIAL COM JS DE MOVIMENTO (html.js-mov).
+   Posto por um script inline no <head> e retirado sozinho em 2,5 s se o movimento.ts
+   não carregar: o conteúdo nunca fica escondido por falha.
+   ========================================================================== */
+html.js-mov [data-heroi] { opacity: 0; }
+html.js-mov .entra { animation: none; }
+/* Quem o GSAP move não pode ter transição CSS de transform (os dois brigariam) */
+html.js-mov .elevavel[data-inclina] { transition: --luz-forca var(--dur-luz) var(--ease-expo); }
+html.js-mov .botao {
+  transition:
+    --luz-forca var(--dur-luz) var(--ease-expo),
+    background-color var(--dur-luz) var(--ease-expo);
+}
+/* O elevar no hover dos botões passa a ser do GSAP (1,5 px, junto com o ímã quase parado) */
+@media (hover: hover) and (pointer: fine) { html.js-mov .botao:hover { transform: none; } }
+
+/* ==========================================================================
+   PORTÃO DE ACESSIBILIDADE: MOVIMENTO REDUZIDO.
+   Vale quando o visitante pede menos movimento (prefers-reduced-motion) E o site
+   mantém SITE.movimento.respeitarReducao = true (padrão), que põe data-reducao="on" no <html>.
+   Desliga deslocamentos e movimentos contínuos; luz, cor e opacidade continuam.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html[data-reducao="on"] { scroll-behavior: auto; }
+  html[data-reducao="on"] .entra,
+  html[data-reducao="on"] .ambiente::before,
+  html[data-reducao="on"] .obsidiana::after { animation: none; }
+  html[data-reducao="on"] .botao,
+  html[data-reducao="on"] .elevavel,
+  html[data-reducao="on"] .menu-nav,
+  html[data-reducao="on"] .faq-sinal,
+  html[data-reducao="on"] .faq-sinal i,
+  html[data-reducao="on"] .no-luz,
+  html[data-reducao="on"] .cta-fixo { transition-property: opacity, background-color, color, --luz-forca; }
+  html[data-reducao="on"] .botao:hover,
+  html[data-reducao="on"] .botao:active,
+  html[data-reducao="on"] .elevavel:hover { transform: none; }
+  /* (o próprio ClientRouter do Astro também desliga a transição de página nesse caso) */
+  html[data-reducao="on"]::view-transition-old(*),
+  html[data-reducao="on"]::view-transition-new(*) { animation: none; }
+}
+
+/* Transparência reduzida: o vidro vira fundo sólido */
+@media (prefers-reduced-transparency: reduce) {
+  .vidro, .vidro-liquido {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--color-card);
+    color: var(--color-primary);
+  }
+  .botao-principal.vidro { background-color: var(--color-accent); color: var(--color-on-accent); }
+}

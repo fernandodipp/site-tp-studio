@@ -1,0 +1,45 @@
+---
+// Grade de serviços em cartões de cerâmica (sem borda: relevo por luz e sombra em 3 camadas).
+// Com mouse: o cartão inclina em 3D com mola, a luz segue o cursor e o ícone "salta" (camada-z).
+// No toque: o cartão afunda um pouco para o lado do dedo e volta com mola. Tudo isso mora no movimento.ts.
+// Movimento reduzido: o cartão fica parado e só a luz acompanha.
+// Some se a lista vier vazia.
+import type { Secao, Servico } from "../conteudo/site";
+import Icone from "../componentes/Icone.astro";
+import TituloSecao from "../componentes/TituloSecao.astro";
+
+interface Props { secao: Secao<Servico> }
+const { secao } = Astro.props;
+---
+{secao.itens.length > 0 && (
+  <section id={secao.id} aria-labelledby={`${secao.id}-titulo`} class="ambiente px-6 py-14 md:py-24" data-revela>
+    <div class="mx-auto max-w-5xl">
+      <TituloSecao titulo={secao.titulo} intro={secao.intro} idTitulo={`${secao.id}-titulo`} />
+      <ul class="profundo mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {secao.itens.map((s) => (
+          <li data-inclina data-onda class="ceramica elevavel rounded-card p-6 flex flex-col gap-3 touch-pan-y">
+            {s.icone && (
+              <span class="camada-z ladrilho grid place-items-center size-12 rounded-tile bg-accent-soft text-accent">
+                <Icone nome={s.icone} />
+              </span>
+            )}
+            <h3>{s.titulo}</h3>
+            <p class="text-text-muted text-corpo">
+              {s.texto}
+              {s.link && (
+                <>
+                  {" "}<a href={s.link.href} class="text-accent font-semibold underline underline-offset-4">{s.link.texto}</a>
+                </>
+              )}
+            </p>
+            {s.etiquetas && s.etiquetas.length > 0 && (
+              <ul class="etiquetas mt-auto pt-2 flex flex-wrap gap-2" aria-label="Palavras-chave">
+                {s.etiquetas.map((e) => <li>{e}</li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
