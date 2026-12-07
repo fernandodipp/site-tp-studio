@@ -1,17 +1,17 @@
-.playwright-mcp/
-.impeccable/hook.cache.json
-.impeccable/config.local.json
-.DS_Store
-
-# Pacote recebido do CEO (já incorporado)
-site-tp-studio-para-fernando/
-site-tp-studio-para-fernando.zip
-*:Zone.Identifier
-
-# Astro
+# Dependências e build (o Astro recria)
 node_modules/
 dist/
 .astro/
+
+# Segredos
 .env
 .env.*
+
+# Material de trabalho que não vai para o repositório
+_arquivo/
+site-tp-studio-para-fernando/
+.playwright-mcp/
+.impeccable/
 graphify-out/
+.DS_Store
+*:Zone.Identifier
